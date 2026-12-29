@@ -77,7 +77,7 @@
   /* phone held upright: modes and tools share a dock at the bottom */
   @media (max-width:700px) and (orientation:portrait) {
     #top .chip { flex:1; } #top .chip select { flex:1; } #top .gap { display:none; }
-    #rail { left:0; right:0; top:auto; bottom:0; transform:none; flex-direction:row; justify-content:center; gap:24px;
+    #rail { left:0; right:0; top:auto; bottom:0; transform:none; flex-direction:row; justify-content:center; gap:10px;
       padding:8px 0 calc(env(safe-area-inset-bottom) + 14px); background:#0c0c0f; }
     #bPhoto { order:-1; }
     #modes { left:0; right:0; transform:none; max-width:none; bottom:calc(env(safe-area-inset-bottom) + 90px); border-radius:0;
@@ -124,10 +124,30 @@
   #start.help > *:not(h1):not(.safety):not(#camhelp) { display:none; }
   #start.help #camhelp { display:block; }
 
-  #boxes { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #boxes, #lanes { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
   #zoom { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 74px); display:none;
     border-radius:999px; background:#000a; border-color:#fff5; font-variant-numeric:tabular-nums; }
   #zoom.on { display:block; }
+  /* choosing what gets a box */
+  #pick { position:fixed; right:calc(env(safe-area-inset-right) + 108px); top:50%; transform:translateY(-50%); width:290px;
+    max-width:calc(100% - 20px); max-height:calc(100% - 24px); overflow-y:auto; touch-action:pan-y; display:none;
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px 18px; }
+  #pick.open { display:block; }
+  #pick header { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:16px; }
+  #pick header button { min-height:36px; padding:0 4px; background:transparent; border:0; display:flex; align-items:center; }
+  #pick header svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+  #pick p { margin:0 0 8px; font-size:12px; color:var(--mut); }
+  #pick label { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:42px; cursor:pointer; }
+  #pick input { width:22px; height:22px; margin:0; accent-color:var(--amber); }
+  #pick .actions { display:flex; gap:8px; margin-top:10px; }
+  #pick .actions button { flex:1; }
+  #bSave:disabled { opacity:.45; cursor:default; }
+  @media (max-width:700px) and (orientation:portrait) {
+    #pick { background:#141519; left:10px; right:10px; width:auto; max-width:none; top:auto; transform:none; bottom:calc(env(safe-area-inset-bottom) + 10px); }
+    #pick .list { display:grid; grid-template-columns:1fr 1fr; column-gap:28px; } }
+  @media (max-height:500px) and (orientation:landscape) {
+    #pick { right:calc(env(safe-area-inset-right) + 100px); width:360px; padding:10px 16px; }
+    #pick .list { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; } #pick label { min-height:36px; } }
   #note { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 122px); max-width:calc(100% - 24px);
     width:max-content; padding:6px 14px; border-radius:12px; background:#000c; font-size:13px; text-align:center; pointer-events:none; }
   #note:empty { display:none; }
@@ -136,6 +156,7 @@
 <body>
 <canvas id="cv"></canvas>
 <canvas id="boxes" aria-hidden="true"></canvas>
+<canvas id="lanes" aria-hidden="true"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <input id="file" type="file" accept="image/*" hidden>
 
@@ -151,6 +172,7 @@
   </div>
   <div id="rail" role="group" aria-label="Tools">
     <button id="bObjects" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3M20 16v3a1 1 0 01-1 1h-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg><span>Objects</span></button>
+    <button id="bLanes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L4 20M15 4l5 16M12 5v2.5M12 11v2.5M12 17v2.5"/></svg><span>Lanes</span></button>
     <button id="bCompare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/></svg><span>Compare</span></button>
     <button id="bPhoto" title="Test with a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>Photo</span></button>
   </div>
@@ -169,6 +191,13 @@
 </div>
 
 <button id="zoom" aria-label="Zoom. Tap to go back to the full picture"></button>
+
+<div id="pick" role="dialog" aria-labelledby="pickTitle">
+  <header><span id="pickTitle">Show boxes for</span><button id="bPickClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <p>Choose, then tap Save to start</p>
+  <div class="list"></div>
+  <div class="actions"><button id="bAll">Select all</button><button id="bSave" class="on">Save</button></div>
+</div>
 
 <div id="note" role="status"></div>
 
@@ -210,7 +239,7 @@ var PRESETS = {
   light: { omega:.60, cgain:2.5, flat:.30, expo:1.10, gam:.95, nr:.30, dn:.30, edge:0,   mono:0 },
   dense: { omega:.88, cgain:5,   flat:.55, expo:1.25, gam:.85, nr:.40, dn:.55, edge:0,   mono:0 },
   lane:  { omega:.88, cgain:6,   flat:.60, expo:1.20, gam:.85, nr:.45, dn:.65, edge:.85, mono:1 },
-  night: { omega:.15, cgain:1.6, flat:0,   expo:1,    gam:1,   nr:.80, dn:.80, edge:0,   mono:.35, lift:1 },
+  night: { omega:.15, cgain:1.6, flat:0,   expo:1,    gam:1,   nr:.65, dn:.80, edge:0,   mono:.35, lift:1 },
   off:   { omega:0,   cgain:1,   flat:0,   expo:1,    gam:1,   nr:0,   dn:0,   edge:0,   mono:0 },
   toon:  { omega:.88, cgain:4,   flat:.60, expo:1.20, gam:.85, nr:.60, dn:.60, edge:.75, mono:0,
            toon:1, levels:5, ink:.9, abst:.55, lift:0 }
@@ -246,10 +275,16 @@ var VS = 'attribute vec2 p; varying vec2 v; void main(){ v = p*0.5+0.5; gl_Posit
 var HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;\n' +
   'float lum(vec3 c){ return dot(c, vec3(0.299,0.587,0.114)); }\n';
 
+// Averages over time to remove grain, but lets go of anything that moves. Movement is judged on a small
+// neighbourhood, so grain mostly cancels out, and by a smaller step where the picture is dim.
 var FS_ACC = HEAD +
-  'uniform sampler2D uFrame, uPrev; uniform float uK;\n' +
+  'uniform sampler2D uFrame, uPrev; uniform float uK; uniform vec2 uTs;\n' +
+  'float diff(vec2 o){ return lum(texture2D(uFrame, v + o*uTs).rgb) - lum(texture2D(uPrev, v + o*uTs).rgb); }\n' +
   'void main(){ vec3 f = texture2D(uFrame, v).rgb; vec3 a = texture2D(uPrev, v).rgb;\n' +
-  '  float k = max(uK, smoothstep(0.08, 0.22, abs(lum(f) - lum(a))));\n' +
+  '  float d = abs(diff(vec2(0.0)) + diff(vec2(2.5,0.0)) + diff(vec2(-2.5,0.0)) + diff(vec2(0.0,2.5)) + diff(vec2(0.0,-2.5))\n' +
+  '              + diff(vec2(1.5,1.5)) + diff(vec2(-1.5,1.5)) + diff(vec2(1.5,-1.5)) + diff(vec2(-1.5,-1.5))) / 9.0;\n' +
+  '  float lo = 0.012 + 0.07*lum(a);\n' +
+  '  float k = max(uK, smoothstep(lo, lo*2.5, d));\n' +
   '  gl_FragColor = vec4(mix(a, f, k), 1.0); }';
 
 // 16 bilinear taps at +-1,+-3 source texels -> averages an 8x8 block
@@ -281,7 +316,7 @@ var FS_BLUR = HEAD +
 var FS_FINAL = HEAD +
   'uniform sampler2D uAcc, uRaw, uMean, uDev; uniform vec2 uTs; uniform float uA;\n' +
   'uniform float p_omega, p_cgain, p_flat, p_expo, p_gam, p_dn, p_edge, p_mono;\n' +
-  'uniform float uCompare, uSplit, uLineW, uGain;\n' +
+  'uniform float uCompare, uSplit, uLineW, uGain, uNight;\n' +
   'float L(vec2 o){ return lum(texture2D(uAcc, v + o*uTs).rgb); }\n' +
   'void main(){\n' +
   '  if (uCompare > 0.5) {\n' +
@@ -312,7 +347,11 @@ var FS_FINAL = HEAD +
   '  float Yo = mOut + (J - mJ)*g;\n' +
   '  vec3 K = Yo * mix(vec3(1.0), chroma, 0.45*(1.0 - p_mono));\n' +
   '  K = pow(clamp(K*p_expo, 0.0, 1.0), vec3(p_gam));\n' +
-  '  K = clamp(K * (1.0 + uGain) / (1.0 + uGain*lum(K)), 0.0, 1.0);\n' +
+  // night: brighten dark surroundings more than already lit ones, then pull lamps and headlights back from pure white
+  '  float g2 = uGain * mix(1.0, mix(1.7, 0.3, smoothstep(0.03, 0.4, mean)), uNight);\n' +
+  '  K = clamp(K * (1.0 + g2) / (1.0 + g2*lum(K)), 0.0, 1.0);\n' +
+  '  float Lk = max(lum(K), 0.001);\n' +
+  '  K *= mix(1.0, min(Lk, 0.62 + (Lk - 0.62)*0.55) / Lk, uNight);\n' +   // a ceiling that never turns brighter into darker
   '  if (p_edge > 0.001) {\n' +
   '    float s = 1.5;\n' +
   '    float tl = L(vec2(-s, s)), tc = L(vec2(0.0, s)), tr = L(vec2(s, s));\n' +
@@ -596,6 +635,7 @@ function render() {
     bindTex(0, frameTex, P.acc.u.uFrame);
     bindTex(1, B.accA.t, P.acc.u.uPrev);
     gl.uniform1f(P.acc.u.uK, resetAcc ? 1 : 1 - p.nr);
+    gl.uniform2f(P.acc.u.uTs, 1/W, 1/H);
     draw();
     var t = B.accA; B.accA = B.accB; B.accB = t;
     resetAcc = false; fresh = false;
@@ -634,6 +674,7 @@ function render() {
   gl.uniform2f(f.u.uTs, 1/W, 1/H);
   gl.uniform1f(f.u.uA, airA);
   gl.uniform1f(f.u.uGain, p.lift * Math.min(12, Math.max(0, 0.35/Math.max(sceneL, 0.02) - 1)));
+  gl.uniform1f(f.u.uNight, p.lift);
   PARAMS.forEach(function (d) { if (f.u['p_' + d.k]) gl.uniform1f(f.u['p_' + d.k], p[d.k]); });
   if (toon) gl.uniform1f(f.u.p_edge, 0);   // lanes are painted by the cartoon stage instead
   gl.uniform1f(f.u.uCompare, state.compare && !toon ? 1 : 0);
@@ -868,6 +909,7 @@ tune.appendChild(reset);
 $('bTuneClose').addEventListener('click', function () { tune.classList.remove('open'); refreshButtons(); });
 
 function showUI(on) {
+  if (!on) $('pick').classList.remove('open');
   uiVisible = on;
   bar.classList.toggle('hidden', !on);
   tune.classList.toggle('hidden', !on);
@@ -880,7 +922,7 @@ function wakeUI() {
   clearTimeout(idleTimer);
   if (uiVisible) idleTimer = setTimeout(function () {
     var busy = !source || startEl.style.display !== 'none' || Object.keys(fingers).length ||
-      tune.classList.contains('open');
+      tune.classList.contains('open') || $('pick').classList.contains('open');
     if (busy) wakeUI(); else showUI(false);
   }, IDLE_MS);
 }
@@ -1027,13 +1069,36 @@ function detectorWorker(scope) {
             runningMode:'VIDEO', scoreThreshold:0.3, maxResults:20 });
         };
         // Processor first: some phone graphics chips run the model without any error and find nothing.
-        return make('CPU').catch(function () { return make('GPU'); });
+        var first = m.gpu ? 'GPU' : 'CPU', second = m.gpu ? 'CPU' : 'GPU';
+        return make(first).catch(function () { return make(second); });
       });
     }).then(function (d) { detector = d; scope.postMessage({ ready:true }); },
             function (err) { scope.postMessage({ failed:String(err && err.message || err) }); });
   };
 }
-var looks = 0, lastError = '';
+// Only what was chosen gets a box; everything else the model recognises is ignored.
+var KINDS = [
+  ['People', ['person'], true], ['Cars', ['car'], true], ['Motorcycles', ['motorcycle'], true], ['Bicycles', ['bicycle'], true],
+  ['Buses', ['bus'], true], ['Trucks', ['truck'], true],
+  ['Animals', ['bird','cat','dog','horse','sheep','cow','elephant','bear','zebra','giraffe'], false]
+];
+var saved = null, wanted = {};
+try { saved = JSON.parse(localStorage.getItem('fogObjects')); } catch (e) {}
+var pick = $('pick'), ticks = KINDS.map(function (k) {
+  var lab = document.createElement('label'), box = document.createElement('input');
+  box.type = 'checkbox'; box.checked = Array.isArray(saved) ? saved.indexOf(k[0]) >= 0 : k[2];
+  box.addEventListener('change', checkTicks);
+  lab.appendChild(document.createTextNode(k[0])); lab.appendChild(box);
+  pick.querySelector('.list').appendChild(lab);
+  return box;
+});
+function checkTicks() { $('bSave').disabled = !ticks.some(function (t) { return t.checked; }); }
+function applyTicks() {
+  wanted = {};
+  KINDS.forEach(function (k, i) { if (ticks[i].checked) k[1].forEach(function (n) { wanted[n] = 1; }); });
+}
+checkTicks(); applyTicks();
+var looks = 0, lastError = '', sawAny = false, noGpu = false;
 var worker = null, loading = null, askedId = 0, looking = false, onPage = false, errors = 0, pageTook = 0;
 // Stands in for the worker when the browser cannot run the detector there. The video then pauses briefly for each look.
 function pageDetector() {
@@ -1063,14 +1128,17 @@ function startDetector() {
       looking = false;
       errors = m.error ? errors + 1 : 0;
       looks++; lastError = m.error || '';
+      if (m.list.length) sawAny = true;
+      // a graphics chip that has never found anything may be one that silently cannot: go back to the processor
+      if (onPage && !noGpu && !sawAny && looks >= 20) { noGpu = true; worker.terminate(); worker = null; loading = null; looks = 0; loadDetector().catch(function () {}); return; }
       // loaded, but every look fails: move to the page
       if (errors >= 3 && !onPage) { errors = 0; onPage = true; worker.terminate(); worker = null; loading = null; loadDetector().catch(function () {}); return; }
       if (!objectsOn || m.id !== askedId || startEl.style.display !== 'none') return;
       foundW = m.w; foundH = m.h;
-      found = track(m.list);
+      found = track(m.list.filter(function (d) { return d.categories.length && wanted[d.categories[0].categoryName]; }));
       note();
     };
-    worker.postMessage({ mp:MP, model:MODEL });
+    worker.postMessage({ mp:MP, model:MODEL, gpu:onPage && !noGpu });
   });
 }
 function loadDetector() {
@@ -1086,7 +1154,7 @@ function note() {
   if (objectsOn && startEl.style.display === 'none' && !found.length) {
     if (!worker || !looks) t = 'Getting object names ready\u2026 the first time downloads about 12 MB';
     else if (lastError) t = 'Detection error: ' + lastError.slice(0, 160);
-    else t = 'Looking\u2026 no known object yet (' + looks + ' checks' + (onPage ? ', on page' : '') + ')';
+    else t = 'Looking\u2026 nothing you chose yet (' + looks + ' checks' + (onPage ? ', on page' : '') + ')';
   }
   $('note').textContent = t;
 }
@@ -1123,7 +1191,7 @@ function track(list) {
   tracks = tracks.filter(function (t) {
     if (t.seen) { t.seen = false; return true; }
     t.misses++;
-    return t.misses <= (t.shown ? 6 : 1);
+    return t.misses <= (t.shown ? (onPage ? 1 : 6) : 1);
   });
   return tracks.filter(function (t) { return t.shown; }).map(function (t) {
     return { boundingBox:t.box, categories:[{ categoryName:t.name, score:t.score }] };
@@ -1133,7 +1201,7 @@ function track(list) {
 var small = document.createElement('canvas');
 function detect() {
   if (!objectsOn) return;
-  setTimeout(detect, onPage ? Math.min(900, Math.max(150, 3 * pageTook)) : 60);
+  setTimeout(detect, onPage ? Math.min(2000, Math.max(600, 6 * pageTook)) : 60);
   var ready = worker && source && startEl.style.display === 'none' && !document.hidden && (source !== vid || vid.readyState >= 2);
   if (!ready) { found = []; tracks = []; note(); return; }
   if (looking) return;
@@ -1168,28 +1236,161 @@ function drawBoxes() {
     bx.fillStyle = '#000'; bx.fillText(text, x + 5.5, ty + 11);
   });
 }
-$('bObjects').addEventListener('click', function () {
-  var btn = this;
-  objectsOn = !objectsOn;
-  btn.classList.toggle('on', objectsOn);
-  btn.setAttribute('aria-pressed', String(objectsOn));
+function setObjects(on) {
+  var btn = $('bObjects');
+  objectsOn = on;
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', String(on));
   looks = 0; lastError = '';
-  if (!objectsOn) { found = []; tracks = []; bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, boxes.width, boxes.height); btn.lastElementChild.textContent = 'Objects'; note(); return; }
+  if (!on) { found = []; tracks = []; bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, boxes.width, boxes.height); btn.lastElementChild.textContent = 'Objects'; note(); return; }
   btn.lastElementChild.textContent = worker ? 'Objects' : 'Loading\u2026';
   note();
   loadDetector().then(function () {
     if (!objectsOn) return;
     btn.lastElementChild.textContent = 'Objects'; detect(); drawBoxes();
   }, function (why) {
-    objectsOn = false; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
+    setObjects(false);
     btn.lastElementChild.textContent = 'Retry';
-    note();
     window.alert('Object names could not start on this device.\n' + (why || ''));
   });
+}
+function showPick(on) {
+  pick.classList.toggle('open', on);
+  if (on) { tune.classList.remove('open'); refreshButtons(); }
+}
+$('bObjects').addEventListener('click', function () {
+  if (objectsOn) setObjects(false);
+  else showPick(!pick.classList.contains('open'));
+});
+$('bPickClose').addEventListener('click', function () { showPick(false); });
+$('bAll').addEventListener('click', function () { ticks.forEach(function (t) { t.checked = true; }); checkTicks(); });
+$('bSave').addEventListener('click', function () {
+  applyTicks();
+  try { localStorage.setItem('fogObjects', JSON.stringify(KINDS.filter(function (k, i) { return ticks[i].checked; }).map(function (k) { return k[0]; }))); } catch (e) {}
+  showPick(false); setObjects(true);
+});
+$('bTune').addEventListener('click', function () { showPick(false); });
+
+// ---------- Lane lines ----------
+// Painted lines are thin, brighter than the road on both sides, and slant in towards the horizon.
+var LW = 320, LH = 180, TOP = 90, lanesOn = false, lane = { left:null, right:null }, laneW = 0, laneH = 0;
+var laneSmall = document.createElement('canvas'), lg = laneSmall.getContext('2d', { willReadFrequently:true });
+var lanes = $('lanes'), ln = lanes.getContext('2d');
+laneSmall.width = LW; laneSmall.height = LH;
+
+// The lines of your own lane start on their own side of the picture and meet near the middle at the horizon.
+function ownLane(x, m, sign) {
+  var near = sign < 0 ? x > LW*0.1 && x < LW*0.48 : x > LW*0.52 && x < LW*0.9;
+  var far = x + m*55;
+  return near && far > LW*0.4 && far < LW*0.62;
+}
+
+// one side: the straight line x = bottom - slope*(rows above the bottom) that passes through the most paint
+function fitSide(pts, sign) {
+  var SLOPES = 28, BINS = 100, votes = new Uint16Array(SLOPES*BINS), lastRow = new Int16Array(SLOPES*BINS), best = 0, at = -1, i, k;
+  for (i = 0; i < pts.length; i += 2) {
+    var x = pts[i], up = LH - 1 - pts[i+1];
+    for (k = 0; k < SLOPES; k++) {
+      var bottom = x + sign*(0.35 + k*0.1)*up;      // follow the line down to the bottom row
+      var bin = Math.floor((bottom + 240)/8);
+      if (bin < 0 || bin >= BINS) continue;
+      var at_ = k*BINS + bin;
+      if (lastRow[at_] === pts[i+1]) continue;
+      lastRow[at_] = pts[i+1];
+      if (++votes[at_] > best && ownLane(bottom, -sign*(0.35 + k*0.1), sign)) { best = votes[at_]; at = at_; }
+    }
+  }
+  if (at < 0) return null;
+  // Of the lines that are clear enough, take the one nearest your lane: a solid road edge further out would
+  // otherwise beat the dashed line beside you, which only has paint on some rows.
+  var enough = Math.max(14, best*0.45), middle = sign < 0 ? -1e9 : 1e9;
+  for (i = 0; i < votes.length; i++) {
+    if (votes[i] < enough) continue;
+    var near = (i % BINS)*8 - 240 + 4, steep = 0.35 + Math.floor(i/BINS)*0.1;
+    if (!ownLane(near, -sign*steep, sign)) continue;
+    var closer = sign < 0 ? near > middle + 8 : near < middle - 8;
+    if (closer || (Math.abs(near - middle) <= 8 && votes[i] > votes[at])) { at = i; if (closer) middle = near; }
+  }
+  var slope = 0.35 + Math.floor(at/BINS)*0.1, b0 = (at % BINS)*8 - 240 + 4;
+  // fit properly to the points near the winner, and ask that they cover enough different rows
+  var n = 0, su = 0, sx = 0, suu = 0, sux = 0, rows = {}, count = 0;
+  for (i = 0; i < pts.length; i += 2) {
+    var px = pts[i], u = LH - 1 - pts[i+1];
+    if (Math.abs(px - (b0 - sign*slope*u)) > 5) continue;
+    n++; su += u; sx += px; suu += u*u; sux += u*px;
+    if (!rows[pts[i+1]]) { rows[pts[i+1]] = 1; count++; }
+  }
+  var den = n*suu - su*su;
+  if (count < 14 || den <= 0) return null;
+  var m = (n*sux - su*sx)/den, c = (sx - m*su)/n;
+  if (m * -sign < 0.2) return null;       // a left line leans right going up, a right line leans left
+  if (!ownLane(c, m, sign)) return null;
+  return { x:c, m:m };          // x at the bottom row, change in x per row going up
+}
+
+function findLanes() {
+  var w = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height;
+  lg.drawImage(source, 0, 0, LW, LH);
+  var d = lg.getImageData(0, TOP, LW, LH - TOP).data, g = new Uint8Array(LW*(LH - TOP)), i, x, y;
+  for (i = 0; i < g.length; i++) g[i] = (d[i*4]*3 + d[i*4+1]*6 + d[i*4+2]) / 10;
+  var pts = [];
+  for (y = 0; y < LH - TOP; y++) {
+    var reach = 3 + Math.round(y/(LH - TOP)*6);      // paint looks wider nearer the camera
+    var half = LW*(0.1 + 0.32*y/(LH - TOP));
+    for (x = Math.max(reach, Math.round(LW/2 - half)); x < Math.min(LW - reach, LW/2 + half); x++) {
+      var p = g[y*LW + x], l = g[y*LW + x - reach], r = g[y*LW + x + reach];
+      if (p - l > 14 && p - r > 14) pts.push(x, y + TOP);
+    }
+  }
+  laneW = w; laneH = h;
+  return { left:fitSide(pts, -1), right:fitSide(pts, 1) };
+}
+
+// Steady over time: a line must be seen a few times before it shows, and a short gap does not remove it.
+function steady(old, next) {
+  if (!next) return old && ++old.misses <= 6 ? old : null;
+  if (old && Math.abs(old.x - next.x) < 30 && Math.abs(old.m - next.m) < 0.5) {
+    old.x = old.x*0.75 + next.x*0.25; old.m = old.m*0.75 + next.m*0.25; old.hits++; old.misses = 0; return old;
+  }
+  if (old && old.hits >= 4 && ++old.misses <= 4) return old;       // one odd reading does not move a settled line
+  return { x:next.x, m:next.m, hits:1, misses:0 };
+}
+
+function lanesTick() {
+  if (!lanesOn) return;
+  setTimeout(lanesTick, 100);
+  var ready = source && startEl.style.display === 'none' && !document.hidden && (source !== vid || vid.readyState >= 2);
+  ln.setTransform(1, 0, 0, 1, 0, 0); ln.clearRect(0, 0, lanes.width, lanes.height);
+  if (!ready) { lane.left = lane.right = null; return; }
+  var seen = findLanes();
+  lane.left = steady(lane.left, seen.left); lane.right = steady(lane.right, seen.right);
+
+  var dpr = window.devicePixelRatio || 1, vw = lanes.clientWidth, vh = lanes.clientHeight;
+  if (lanes.width !== Math.round(vw*dpr) || lanes.height !== Math.round(vh*dpr)) { lanes.width = Math.round(vw*dpr); lanes.height = Math.round(vh*dpr); }
+  ln.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var rect = cv.getBoundingClientRect(), k = Math.min(rect.width / laneW, rect.height / laneH);
+  var x0 = rect.left + (rect.width - laneW*k)/2, y0 = rect.top + (rect.height - laneH*k)/2;
+  var sx = laneW*k/LW, sy = laneH*k/LH;
+  ln.lineWidth = 6; ln.lineCap = 'round'; ln.strokeStyle = '#33e08a';
+  [lane.left, lane.right].forEach(function (line) {
+    if (!line || line.hits < 3) return;
+    var up = LH*0.3;
+    if (lane.left && lane.right && lane.left.m > lane.right.m) up = Math.min(up, 0.7*(lane.right.x - lane.left.x)/(lane.left.m - lane.right.m));
+    var far = LH - 1 - up;
+    ln.beginPath(); ln.moveTo(x0 + line.x*sx, y0 + (LH - 1)*sy); ln.lineTo(x0 + (line.x + line.m*up)*sx, y0 + far*sy); ln.stroke();
+  });
+}
+
+$('bLanes').addEventListener('click', function () {
+  lanesOn = !lanesOn;
+  this.classList.toggle('on', lanesOn);
+  this.setAttribute('aria-pressed', String(lanesOn));
+  lane.left = lane.right = null;
+  if (lanesOn) lanesTick(); else { ln.setTransform(1, 0, 0, 1, 0, 0); ln.clearRect(0, 0, lanes.width, lanes.height); }
 });
 
 // Read-only debug hook (for testing): read back any intermediate buffer as RGBA8.
-window.__fog = { get objects() { return found.map(function (d) { return [d.categories[0].categoryName, Math.round(d.categories[0].score*100)]; }); }, state:state, get A() { return airA; }, get size() { return [W, H]; },
+window.__fog = { get lanes() { var f = function (l) { return l && l.hits >= 3 ? [Math.round(l.x), +l.m.toFixed(2)] : null; }; return [f(lane.left), f(lane.right)]; }, get objects() { return found.map(function (d) { return [d.categories[0].categoryName, Math.round(d.categories[0].score*100)]; }); }, state:state, get A() { return airA; }, get size() { return [W, H]; },
   get frames() { return frameNo; },
   buffers: function () { return B ? BUFS.slice() : []; },
   // Test harnesses only: feed any <canvas>/<img>/<video> through the pipeline.
