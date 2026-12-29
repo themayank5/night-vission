@@ -856,6 +856,7 @@ function refreshButtons() {
 Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
   b.addEventListener('click', function () {
     var k = b.getAttribute('data-preset');
+    if (k === state.preset) k = 'off';   // a second tap on the active mode switches it off
     state.preset = k; state.p = Object.assign({}, PRESETS[k]);
     syncSliders(); refreshButtons(); save();
   });
