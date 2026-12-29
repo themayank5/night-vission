@@ -125,6 +125,9 @@
   #zoom { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 74px); display:none;
     border-radius:999px; background:#000a; border-color:#fff5; font-variant-numeric:tabular-nums; }
   #zoom.on { display:block; }
+  #note { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 122px); max-width:calc(100% - 24px);
+    width:max-content; padding:6px 14px; border-radius:12px; background:#000c; font-size:13px; text-align:center; pointer-events:none; }
+  #note:empty { display:none; }
 </style>
 </head>
 <body>
@@ -163,6 +166,8 @@
 </div>
 
 <button id="zoom" aria-label="Zoom. Tap to go back to the full picture"></button>
+
+<div id="note" role="status"></div>
 
 <div id="start">
   <h1><a href="./" title="Back to home">Fog <span>Vision</span></a></h1>
@@ -1006,12 +1011,14 @@ function detectorWorker(scope) {
             canvas:typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : undefined,
             runningMode:'VIDEO', scoreThreshold:0.3, maxResults:20 });
         };
-        return make('GPU').catch(function () { return make('CPU'); });
+        // Processor first: some phone graphics chips run the model without any error and find nothing.
+        return make('CPU').catch(function () { return make('GPU'); });
       });
     }).then(function (d) { detector = d; scope.postMessage({ ready:true }); },
             function (err) { scope.postMessage({ failed:String(err && err.message || err) }); });
   };
 }
+var looks = 0, lastError = '';
 var worker = null, loading = null, askedId = 0, looking = false, onPage = false, errors = 0, pageTook = 0;
 // Stands in for the worker when the browser cannot run the detector there. The video then pauses briefly for each look.
 function pageDetector() {
@@ -1040,11 +1047,13 @@ function startDetector() {
       if (m.failed) return broken(m.failed);
       looking = false;
       errors = m.error ? errors + 1 : 0;
+      looks++; lastError = m.error || '';
       // loaded, but every look fails: move to the page
       if (errors >= 3 && !onPage) { errors = 0; onPage = true; worker.terminate(); worker = null; loading = null; loadDetector().catch(function () {}); return; }
       if (!objectsOn || m.id !== askedId || startEl.style.display !== 'none') return;
       foundW = m.w; foundH = m.h;
       found = track(m.list);
+      note();
     };
     worker.postMessage({ mp:MP, model:MODEL });
   });
@@ -1056,6 +1065,17 @@ function loadDetector() {
     return startDetector().catch(function (again) { loading = null; onPage = false; throw again; });
   }));
 }
+// Says what detection is doing until it has something to show, so a phone that finds nothing is not a mystery.
+function note() {
+  var t = '';
+  if (objectsOn && startEl.style.display === 'none' && !found.length) {
+    if (!worker || !looks) t = 'Getting object names ready\u2026 the first time downloads about 12 MB';
+    else if (lastError) t = 'Detection error: ' + lastError.slice(0, 160);
+    else t = 'Looking\u2026 no known object yet (' + looks + ' checks' + (onPage ? ', on page' : '') + ')';
+  }
+  $('note').textContent = t;
+}
+
 // A single look is unreliable, so objects are remembered from one look to the next:
 // a box appears once it is seen twice (or once, if the detector is sure), moves smoothly,
 // keeps its most likely name, and stays for a moment when it is missed.
@@ -1100,7 +1120,7 @@ function detect() {
   if (!objectsOn) return;
   setTimeout(detect, onPage ? Math.min(900, Math.max(150, 3 * pageTook)) : 60);
   var ready = worker && source && startEl.style.display === 'none' && !document.hidden && (source !== vid || vid.readyState >= 2);
-  if (!ready) { found = []; tracks = []; return; }
+  if (!ready) { found = []; tracks = []; note(); return; }
   if (looking) return;
   var w = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height;
   var k = Math.min(1, 640 / Math.max(w, h));   // the model looks at a small picture anyway
@@ -1138,14 +1158,17 @@ $('bObjects').addEventListener('click', function () {
   objectsOn = !objectsOn;
   btn.classList.toggle('on', objectsOn);
   btn.setAttribute('aria-pressed', String(objectsOn));
-  if (!objectsOn) { found = []; tracks = []; bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, boxes.width, boxes.height); btn.lastElementChild.textContent = 'Objects'; return; }
+  looks = 0; lastError = '';
+  if (!objectsOn) { found = []; tracks = []; bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, boxes.width, boxes.height); btn.lastElementChild.textContent = 'Objects'; note(); return; }
   btn.lastElementChild.textContent = worker ? 'Objects' : 'Loading\u2026';
+  note();
   loadDetector().then(function () {
     if (!objectsOn) return;
     btn.lastElementChild.textContent = 'Objects'; detect(); drawBoxes();
   }, function (why) {
     objectsOn = false; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
     btn.lastElementChild.textContent = 'Retry';
+    note();
     window.alert('Object names could not start on this device.\n' + (why || ''));
   });
 });
