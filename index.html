@@ -1,967 +1,178 @@
 <!DOCTYPE html>
-<!--
-  Fog Vision: real-time fog & night enhancement for the phone camera.
-  Copyright (c) 2026 Narendra Sisodiya. Released under the MIT License.
-  Source: https://github.com/nsisodiya/fog-vision
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="Fog Vision is a free fog camera for your phone. Open it, tap Start, and see a foggy or dark road more clearly, live. No app to install. कोहरे में साफ़ देखने का कैमरा।">
-<title>Fog Vision: Free Fog Camera for Your Phone (fogvision.in)</title>
-<link rel="canonical" href="https://fogvision.in/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Fog Vision">
-<meta property="og:url" content="https://fogvision.in/">
-<meta property="og:title" content="Fog Vision: free fog camera for your phone">
-<meta property="og:description" content="Makes a foggy road easier to see, live on your phone. No app to install.">
-<meta property="og:image" content="https://fogvision.in/share.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fogvision.in/#site","url":"https://fogvision.in/","name":"Fog Vision","alternateName":["FogVision","Fog Camera","fogvision.in"],"inLanguage":["en","hi"]},{"@type":"WebApplication","name":"Fog Vision","alternateName":"FogVision","url":"https://fogvision.in/","description":"Free fog camera that runs in the phone browser and makes a foggy or dark road easier to see, live.","applicationCategory":"UtilitiesApplication","operatingSystem":"Android, iOS","browserRequirements":"Requires a camera and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"license":"https://opensource.org/license/mit","image":"https://fogvision.in/share.jpg","sameAs":"https://github.com/nsisodiya/fog-vision","author":{"@type":"Person","name":"Narendra Sisodiya","url":"https://www.instagram.com/narendra_sisodiya_1983/"}}]}
-</script>
-<!-- inline, so phones do not spend an extra request on it -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121216'/%3E%3Cpath d='M5 32 14 13h4l9 19z' fill='%2334353c'/%3E%3Cpath d='M15.5 14h1l.4 4h-1.800zM15 20h2l.5 5h-3zM14.300 27h3.400l.5 5h-4.400z' fill='%23ffb300'/%3E%3Cpath d='M4 9h20M8 12h19' stroke='%23dfe2e8' stroke-width='2' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E">
-<!-- Google Tag Manager, for counting visits. Advertising storage is off everywhere; analytics cookies are off in the EEA, UK and Switzerland. -->
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){ dataLayer.push(arguments); }
-gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
-gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
-gtag('js', new Date());
-</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KZP2FKHL"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="description" content="Fog Vision lifts contrast in your live camera feed to make a foggy road easier to see. Runs in the browser, nothing uploaded.">
+<title>Fog Vision: a clearer picture of a foggy road</title>
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
-  :root { --amber:#ffb300; --amber-d:#a86f00; --bg:#000; --panel:rgba(18,18,20,.88); --txt:#eee; --mut:#999; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); overflow:hidden;
-    font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; touch-action:none; }
-  #cv { position:fixed; inset:0; width:100%; height:100%; object-fit:contain; display:block; background:#000; }
-  #vid { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
-  button { font:inherit; color:var(--txt); background:#222; border:1px solid #333; border-radius:8px;
-    padding:7px 11px; cursor:pointer; white-space:nowrap; }
-  button.on { background:var(--amber); color:#000; border-color:var(--amber); font-weight:600; }
-  button:active { filter:brightness(1.3); }
-  #bar { position:fixed; left:0; right:0; top:0; display:flex; gap:6px; align-items:center; overflow-x:auto;
-    padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px);
-    background:linear-gradient(#000c,#0000); transition:opacity .25s; scrollbar-width:none; }
-  #bar::-webkit-scrollbar { display:none; }
-  #bar .sep { width:1px; height:24px; background:#444; flex:none; }
-  #fps { margin-left:auto; color:var(--amber); font-variant-numeric:tabular-nums; padding:0 6px; flex:none; }
-  .hidden { opacity:0 !important; pointer-events:none !important; }
-  #tune { position:fixed; right:calc(env(safe-area-inset-right) + 8px); top:calc(env(safe-area-inset-top) + 56px);
-    width:min(320px,calc(100vw - 16px)); max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 72px);
-    overflow-y:auto; background:var(--panel); border:1px solid #333; border-radius:12px; padding:10px 12px; display:none; }
-  #tune.open { display:block; }
-  #tune label { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin:6px 0 10px; font-size:13px; }
-  #tune label span.v { color:var(--amber); font-variant-numeric:tabular-nums; }
-  #tune input[type=range] { grid-column:1/3; width:100%; accent-color:var(--amber); }
-  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
-    padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);
-    background:radial-gradient(ellipse at 50% 40%,#2a2210 0%,#000 70%); text-align:center; }
-  #start h1 { margin:0; font-size:32px; letter-spacing:.5px; color:var(--amber); }
-  #start p { margin:0; max-width:420px; color:#ccc; }
-  #start .big { font-size:18px; padding:14px 26px; border-radius:12px; background:var(--amber); color:#000; border:0; font-weight:700; }
-  #start .link { background:none; border:0; color:var(--amber); text-decoration:underline; }
-  #start .safety { border:1px solid var(--amber-d); background:#1a1406; color:#ffd27a; border-radius:10px; padding:10px 14px; max-width:420px; }
-  #start small { color:var(--mut); max-width:420px; }
-  #err { color:#ff7a6a; max-width:420px; }
-  #start { justify-content:safe center; overflow-y:auto; touch-action:pan-y; }
-  #start > * { flex:none; }
-  #bInfo { position:fixed; right:calc(env(safe-area-inset-right) + 10px); bottom:calc(env(safe-area-inset-bottom) + 10px); width:44px; height:44px; padding:0;
-    border-radius:50%; display:none; align-items:center; justify-content:center; background:#000a; border:1px solid #fff5; color:#fff; transition:opacity .25s; }
-  #bInfo.live { display:flex; }
-  #zoom { position:fixed; left:calc(env(safe-area-inset-left) + 10px); bottom:calc(env(safe-area-inset-bottom) + 10px); height:44px; padding:0 15px; display:none; align-items:center;
-    border-radius:22px; background:#000a; border:1px solid #fff5; color:#fff; font-size:15px; font-variant-numeric:tabular-nums; }
-  #zoom.on { display:flex; }
-  #info { position:fixed; inset:0; display:none; align-items:safe center; justify-content:center; overflow-y:auto; touch-action:pan-y; background:#000b; padding:16px; }
-  #info.open { display:flex; }
-  #info .box { position:relative; width:100%; max-width:380px; background:#17171a; border:1px solid #333; border-radius:18px; padding:20px 16px 16px; text-align:center; }
-  #info h2 { margin:0 0 6px; color:var(--amber); font-size:22px; }
-  #info p { margin:0 0 12px; color:#ccc; }
-  #info .site { color:#999; font-size:12.5px; margin:12px 0 0; }
-  #info .igcard { margin:4px auto 14px; }
-  @media (max-width:420px) {   /* small phones: keep the name and handle on one line each */
-    #info .box { padding:20px 11px 14px; }
-    #info .igcard { gap:9px; padding:9px; }
-    #info .igava { width:38px; height:38px; }
-    #info .igtxt b { font-size:14px; white-space:nowrap; }
-    #info .igtxt em { font-size:11.5px; }
-    #info .igbtn { padding:7px 11px; font-size:12px; }
+  html { scroll-behavior: smooth; background: #0a0a0c; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { opacity: .8; }
+  :focus-visible, #compare:focus-within { outline: 2px solid #f5b544; outline-offset: 3px; }
+  .tab { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 4px 12px; background: none; color: #9c9ca6; }
+  .tab:hover { color: #f4f4f5; }
+  .tab[aria-pressed="true"] { background: #f5b544; color: #14100a; font-weight: 600; }
+  @media (min-width: 800px) { .hero { transform: scale(1.7); transform-origin: 5% 100%; } }
+  .cta { position: relative; overflow: hidden; border-radius: 20px; border: 1px solid rgba(255,255,255,.12); min-height: 400px; display: flex; align-items: center; }
+  .cta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 55%; }
+  .cta .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,12,.94) 0%, rgba(10,10,12,.82) 34%, rgba(10,10,12,0) 62%); }
+  .cta .words { position: relative; max-width: 420px; padding: 48px; }
+  .cta h2 { margin: 0 0 12px; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.12; letter-spacing: -.035em; font-weight: 600; }
+  .cta p { margin: 0 0 28px; color: #cfcfd6; }
+  @media (max-width: 800px) {
+    .cta { display: block; }
+    .cta img { position: relative; display: block; height: 220px; }
+    .cta .shade { display: none; }
+    .cta .words { padding: 28px; background: #111114; }
   }
-  #bInfoX { position:absolute; right:8px; top:8px; width:40px; height:40px; padding:0; background:none; border:0; font-size:24px; line-height:1; color:#bbb; }
-  #about { width:100%; max-width:420px; text-align:left; border-top:1px solid #2a2a2a; margin-top:14px; padding-top:6px; }
-  #about h2 { font-size:17px; color:var(--amber); margin:16px 0 6px; }
-  #about details { border-bottom:1px solid #2a2a2a; padding:10px 0; }
-  #about summary { cursor:pointer; color:#eee; }
-  #about details p { margin-top:6px; }
-  #about a { color:var(--amber); }
-  @media (max-width:420px) { #start .igtxt em { font-size:11.5px; } #start .igcard { gap:9px; } }
-  #bStart { display:inline-flex; align-items:center; gap:10px; }
-  #bStart:disabled { opacity:.75; }
-  #camhint { margin-top:-6px; font-size:13px; color:#ccc; }
-  #camhelp { display:none; max-width:420px; width:100%; text-align:left; background:#17171a; border:1px solid var(--amber-d); border-radius:14px; padding:14px 16px; }
-  #camhelp h2 { margin:0 0 2px; font-size:18px; color:var(--amber); }
-  #camhelp p { color:#ccc; margin:0 0 8px; }
-  #camhelp ol { margin:8px 0; padding-left:22px; }
-  #camhelp li { margin:0 0 9px; }
-  #camhelp .hi { display:block; color:#b9b9b9; }
-  #camhelp button { width:100%; margin-top:6px; }
-  #camhelp .tip { font-size:12.5px; color:#aaa; margin:10px 0 0; }
-  /* while help is open, only the help, the title and the safety note stay */
-  #start.help > *:not(h1):not(.safety):not(#camhelp) { display:none; }
-  #start.help #camhelp { display:block; }
-  .igcard { display:flex; align-items:center; gap:12px; width:100%; max-width:360px; padding:10px 12px;
-    border-radius:16px; text-decoration:none; color:#fff; text-align:left; position:relative;
-    background:linear-gradient(#141416,#141416) padding-box,
-      linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;
-    border:2px solid transparent; box-shadow:0 6px 24px rgba(214,41,118,.28); transition:transform .15s, box-shadow .15s; }
-  .igcard:hover, .igcard:active { transform:translateY(-1px); box-shadow:0 8px 30px rgba(214,41,118,.45); }
-  .igava { flex:none; width:46px; height:46px; border-radius:50%; padding:2px;
-    background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
-  .igava span { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%;
-    background:#141416; border:2px solid #141416; font-weight:800; font-size:15px; letter-spacing:.5px; color:#fff; }
-  .igtxt { flex:1; min-width:0; line-height:1.25; }
-  .igtxt small { display:block; color:#aaa; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
-  .igtxt b { display:block; font-size:15px; }
-  .igtxt em { display:flex; align-items:center; gap:4px; font-style:normal; color:#ccc; font-size:12.5px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .igtxt em svg { flex:none; }
-  .igbtn { flex:none; padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; color:#fff;
-    background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf); box-shadow:0 2px 10px rgba(214,41,118,.5); }
-  #tune .igcard { margin:8px 0 2px; max-width:none; }
-  .oss { color:#888; font-size:12.5px; display:flex; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap; }
-  .oss a { color:#ddd; text-decoration:none; border:1px solid #333; border-radius:999px; padding:4px 10px; display:inline-flex; align-items:center; gap:6px; }
-  .oss a:hover { border-color:var(--amber); color:#fff; }
-  #tune .oss { margin-top:10px; }
-  #tune .igcard { gap:9px; padding:8px 9px; }
-  #tune .igava { width:36px; height:36px; }
-  #tune .igava span { font-size:12px; }
-  #tune .igtxt b { font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #tune .igtxt em { font-size:11.5px; }
-  #tune .igbtn { padding:7px 11px; font-size:12px; }
+  @media (max-width: 620px) { .navlink { display: none; } }
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
-<video id="vid" playsinline muted autoplay></video>
-<input id="file" type="file" accept="image/*" hidden>
+<div style="background: #0a0a0c; color: #f4f4f5; font-family: 'Geist', system-ui, sans-serif; line-height: 1.6">
+<header style="position: relative; overflow: hidden">
+<img class="hero" src="assets/hero.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 85%">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,12,.88) 0%, rgba(10,10,12,.5) 46%, rgba(10,10,12,0) 75%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 240px; background: linear-gradient(rgba(10,10,12,0), #0a0a0c)"></div>
+<div style="position: relative">
+<nav style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: 24px; padding-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; font-size: 14px">
+<span style="margin-right: auto"><span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #f5b544; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px"><span style="width: 12px; height: 2px; background: #111"></span><span style="width: 8px; height: 2px; background: #111"></span><span style="width: 12px; height: 2px; background: #111"></span></span>Fog Vision</span></span><a class="navlink" href="#modes">Modes</a><a class="navlink" href="#faq">FAQ</a>
+<a href="app.html" style="border: 1px solid rgba(255,255,255,.22); border-radius: 8px; padding: 9px 16px; font-weight: 500">Open camera</a></nav>
+<div style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: clamp(48px, 9vw, 112px); padding-bottom: clamp(184px, 20vw, 232px)">
+<div style="max-width: 640px">
+<h1 style="margin: 0; font-size: clamp(44px, 6vw, 76px); line-height: 1.04; letter-spacing: -.045em; font-weight: 600">A clearer picture of a foggy road.</h1>
+<p style="margin: 24px 0 36px; max-width: 500px; font-size: 19px; color: #cfcfd6">Fog Vision lifts contrast in your live camera feed, right in the browser. Nothing to install, nothing uploaded.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="app.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; font-weight: 600; font-size: 15px; background: #f5b544; color: #14100a; border: 1px solid #f5b544">Start camera</a><a href="#demo" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; font-weight: 600; font-size: 15px; background: rgba(255,255,255,.06); color: #f4f4f5; border: 1px solid rgba(255,255,255,.18)">See it on video</a></div>
+</div></div></div>
+</header>
 
-<div id="bar" class="hidden">
-  <button data-preset="light">Light fog</button>
-  <button data-preset="dense">Dense fog</button>
-  <button data-preset="lane">Lane assist</button>
-  <button data-preset="night">Night boost</button>
-  <button data-preset="toon">Cartoon</button>
-  <button data-preset="off">Off</button>
-  <span class="sep"></span>
-  <button id="bCompare">Compare</button>
-  <button id="bTune">Tune</button>
-  <button id="bFull">Fullscreen</button>
-  <button id="bPhoto" title="Test with a photo">Photo</button>
-  <span id="fps">-- fps</span>
-</div>
-
-<div id="tune"><div id="tuneCredit"><a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a><div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div></div></div>
-
-<button id="zoom" aria-label="Zoom. Tap to go back to the full picture"></button>
-<button id="bInfo" aria-label="About Fog Vision"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><path d="M12 7.200v.1"/></svg></button>
-<div id="info" role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="box">
-  <button id="bInfoX" aria-label="Close">&times;</button>
-  <h2 id="infoT">Fog Vision</h2>
-  <p>Makes a foggy road easier to see, live on your phone. Free, no app to install. Your camera video never leaves your phone.<br><span lang="hi">कोहरे में सड़क को साफ़ देखने में मदद। मुफ़्त, और वीडियो आपके फ़ोन में ही रहता है।</span></p>
-  <a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a>
-  <div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
-  <p class="site">The original is at <b>fogvision.in</b></p>
+<section id="demo" style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; position: relative; margin-top: -136px">
+<div style="border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: #131316; padding: 10px; box-shadow: 0 60px 120px -40px rgba(0,0,0,.9)">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px 14px; font-size: 13px">
+<button type="button" class="tab" data-mode="light" aria-pressed="true">Light fog</button><button type="button" class="tab" data-mode="dense" aria-pressed="false">Dense fog</button><button type="button" class="tab" data-mode="night" aria-pressed="false">Night vision</button><button type="button" class="tab" data-mode="lane" aria-pressed="false">Lane assist</button>
+<span style="margin-left: auto; color: #9c9ca6">Drag to compare</span><button type="button" id="play" class="tab" style="border: 1px solid rgba(255,255,255,.2)">Pause</button></div>
+<div id="compare" style="position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden">
+<canvas width="960" height="540" role="img" aria-label="Foggy highway video: original on the left of the handle, Fog Vision on the right" style="position: absolute; inset: 0; width: 100%; height: 100%"></canvas>
+<div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 1px; background: #fff"></div>
+<div aria-hidden="true" style="position: absolute; top: 50%; left: var(--pos, 50%); width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #fff; color: #111; display: flex; align-items: center; justify-content: center; font-size: 18px">&#8596;</div>
+<input type="range" min="0" max="100" value="50" aria-label="Compare original with Fog Vision" style="position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize">
+<span style="position: absolute; left: 14px; bottom: 14px; background: rgba(0,0,0,.7); border-radius: 6px; padding: 3px 10px; font-size: 13px; pointer-events: none">Original</span>
+<span style="position: absolute; right: 14px; bottom: 14px; background: rgba(0,0,0,.7); border-radius: 6px; padding: 3px 10px; font-size: 13px; pointer-events: none">Fog Vision</span>
 </div></div>
+<p id="caption" aria-live="polite" style="margin: 16px 0 0; text-align: center; font-size: 13px; color: #9c9ca6">Real app output in Light fog mode, recorded from a stock video (Pexels).</p>
+<div style="display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 72px"><div style="flex: 1 1 220px; padding: 28px 0; border-top: 1px solid rgba(255,255,255,.09)"><div style="font-size: 32px; font-weight: 600; letter-spacing: -.03em">6</div><div style="font-size: 14px; color: #9c9ca6">picture modes, plus sliders</div></div><div style="flex: 1 1 220px; padding: 28px 0; border-top: 1px solid rgba(255,255,255,.09)"><div style="font-size: 32px; font-weight: 600; letter-spacing: -.03em">1280 px</div><div style="font-size: 14px; color: #9c9ca6">maximum processing size</div></div><div style="flex: 1 1 220px; padding: 28px 0; border-top: 1px solid rgba(255,255,255,.09)"><div style="font-size: 32px; font-weight: 600; letter-spacing: -.03em">0</div><div style="font-size: 14px; color: #9c9ca6">video uploads</div></div><div style="flex: 1 1 220px; padding: 28px 0; border-top: 1px solid rgba(255,255,255,.09)"><div style="font-size: 32px; font-weight: 600; letter-spacing: -.03em">No</div><div style="font-size: 14px; color: #9c9ca6">install or account needed</div></div></div>
+</section>
 
-<div id="start">
-  <h1>Fog Vision</h1>
-  <p>Real-time fog and low-light enhancement on your phone's rear camera. Everything runs on your device. Your camera video is never uploaded. We use Google to count visits.</p>
-  <div class="safety"><b>Safety:</b> For a passenger or a dashboard-mounted phone. The driver should not hold or watch the screen.</div>
-  <button class="big" id="bStart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.500h3.200L9 5h6l1.800 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="bStartText">Start camera</span></button>
-  <div id="camhint">Your phone will ask for the camera. Tap <b>Allow</b>.<br><span lang="hi">फ़ोन कैमरे की अनुमति मांगेगा, <b>Allow</b> दबाएं।</span></div>
-  <div id="camhelp" role="alert"></div>
-  <button class="link" id="bTest">or test with a photo</button>
-  <div id="err"></div>
-  <small>This only enhances what the camera can already see. It does not replace fog lights, low speed or a safe following distance.</small>
-  <a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a>
-  <div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
-  <section id="about">
-    <h2>A free fog camera in your browser</h2>
-    <p>Fog Vision (fogvision.in) takes the live picture from your phone's camera, reduces the haze and lifts the contrast, so road edges, lane lines and vehicles stand out more. There is no app to install.</p>
-    <h2 lang="hi">कोहरे में साफ़ देखने का कैमरा</h2>
-    <p lang="hi">Fog Vision आपके फ़ोन के कैमरे की तस्वीर से धुंध कम करता है, ताकि कोहरे में सड़क, लेन और गाड़ियां ज़्यादा साफ़ दिखें। यह मुफ़्त है और कोई ऐप इंस्टॉल नहीं करना पड़ता।</p>
-    <h2>Questions</h2>
-    <details><summary>How do I use it?</summary><p>Open fogvision.in on your phone, tap Start camera and choose Allow. Then pick Light fog, Dense fog, Lane assist or Night boost at the top. Pinch with two fingers to zoom in. The buttons hide by themselves; tap the screen to bring them back.</p></details>
-    <details><summary>Can it see through thick fog?</summary><p>No. It makes faint things easier to see, but it cannot show what the camera did not capture. Drive slowly and use your fog lights.</p></details>
-    <details><summary>Does it work on Android and iPhone?</summary><p>Yes, in an up-to-date Chrome or Safari.</p></details>
-    <details><summary>Is my video uploaded?</summary><p>No. The picture is processed on your phone and never leaves it.</p></details>
-    <details><summary>Who made it?</summary><p>Narendra Sisodiya. The code is open source, and the <a href="https://github.com/nsisodiya/fog-vision/blob/main/paper/fog-vision-paper.pdf" target="_blank" rel="noopener">technical paper</a> explains how it works.</p></details>
-  </section>
+<section style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: 128px">
+<div style="max-width: 620px; margin-bottom: 56px">
+<p style="margin: 0 0 14px; font-size: 14px; font-weight: 500; color: #f5b544">Getting started</p>
+<h2 style="margin: 0 0 16px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -.03em; font-weight: 600">Running in three steps.</h2>
+<p style="margin: 0; font-size: 17px; color: #9c9ca6">No store, no sign-up.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px"><div style="flex: 1 1 280px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 28px; background: #111114">
+<div style="font-size: 13px; color: #f5b544; font-weight: 600; margin-bottom: 40px">Step 1</div>
+<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Open the page</h3><p style="margin: 0; color: #9c9ca6; font-size: 15px">It runs in the browser on a laptop, tablet or phone.</p></div><div style="flex: 1 1 280px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 28px; background: #111114">
+<div style="font-size: 13px; color: #f5b544; font-weight: 600; margin-bottom: 40px">Step 2</div>
+<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Choose a camera</h3><p style="margin: 0; color: #9c9ca6; font-size: 15px">Use the built-in one, or a USB webcam on a computer.</p></div><div style="flex: 1 1 280px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 28px; background: #111114">
+<div style="font-size: 13px; color: #f5b544; font-weight: 600; margin-bottom: 40px">Step 3</div>
+<h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 600">Start and compare</h3><p style="margin: 0; color: #9c9ca6; font-size: 15px">Pick a mode and check it against the original.</p></div></div></section>
+
+<section id="modes" style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: 128px">
+<div style="text-align: center; margin-bottom: 48px">
+<p style="margin: 0 0 14px; font-size: 14px; font-weight: 500; color: #f5b544">Modes</p>
+<h2 style="margin: 0 0 14px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -.03em; font-weight: 600">Six ways to look.</h2>
+<p style="margin: 0; font-size: 17px; color: #9c9ca6">The same foggy highway in every mode, straight from the app.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px"><article style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; background: #111114">
+<div role="img" aria-label="Foggy highway in Light fog mode" style="aspect-ratio: 3 / 2; background-image: url(assets/modes.jpg); background-size: 300% 200%; background-position: 0% 0%"></div>
+<div style="padding: 20px 22px 24px"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Light fog</h3><p style="margin: 0; font-size: 14px; color: #9c9ca6">A gentle lift that stays close to the natural picture.</p></div></article><article style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; background: #111114">
+<div role="img" aria-label="Foggy highway in Dense fog mode" style="aspect-ratio: 3 / 2; background-image: url(assets/modes.jpg); background-size: 300% 200%; background-position: 50% 0%"></div>
+<div style="padding: 20px 22px 24px"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Dense fog</h3><p style="margin: 0; font-size: 14px; color: #9c9ca6">Stronger haze removal. Skies can look blotchy.</p></div></article><article style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; background: #111114">
+<div role="img" aria-label="Foggy highway in Night vision mode" style="aspect-ratio: 3 / 2; background-image: url(assets/modes.jpg); background-size: 300% 200%; background-position: 100% 0%"></div>
+<div style="padding: 20px 22px 24px"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Night vision</h3><p style="margin: 0; font-size: 14px; color: #9c9ca6">Brightens dark scenes. Left: a darkened copy of the frame. Right: the result.</p></div></article><article style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; background: #111114">
+<div role="img" aria-label="Foggy highway in Lane assist mode" style="aspect-ratio: 3 / 2; background-image: url(assets/modes.jpg); background-size: 300% 200%; background-position: 0% 100%"></div>
+<div style="padding: 20px 22px 24px"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Lane assist</h3><p style="margin: 0; font-size: 14px; color: #9c9ca6">Strong edges in amber, including poles and wires.</p></div></article><article style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; background: #111114">
+<div role="img" aria-label="Foggy highway in Cartoon mode" style="aspect-ratio: 3 / 2; background-image: url(assets/modes.jpg); background-size: 300% 200%; background-position: 50% 100%"></div>
+<div style="padding: 20px 22px 24px"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Cartoon</h3><p style="margin: 0; font-size: 14px; color: #9c9ca6">Flat tones and bold outlines.</p></div></article><article style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; overflow: hidden; background: #111114">
+<div role="img" aria-label="Foggy highway in Off mode" style="aspect-ratio: 3 / 2; background-image: url(assets/modes.jpg); background-size: 300% 200%; background-position: 100% 100%"></div>
+<div style="padding: 20px 22px 24px"><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Off</h3><p style="margin: 0; font-size: 14px; color: #9c9ca6">The plain picture, with colour slightly reduced.</p></div></article></div></section>
+
+<section id="faq" style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: 128px">
+<div style="text-align: center; margin-bottom: 48px">
+<p style="margin: 0 0 14px; font-size: 14px; font-weight: 500; color: #f5b544">FAQ</p>
+<h2 style="margin: 0 0 14px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -.03em; font-weight: 600">Good to know.</h2>
+<p style="margin: 0; font-size: 17px; color: #9c9ca6">What it does, and what it does not.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px"><div style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: #111114; padding: 28px 30px">
+<h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Is my video uploaded?</h3><p style="margin: 0; font-size: 15px; color: #9c9ca6">No. Every frame is processed in your browser, on your own device.</p></div><div style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: #111114; padding: 28px 30px">
+<h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Can it see through thick fog?</h3><p style="margin: 0; font-size: 15px; color: #9c9ca6">No. It cannot show what the camera did not capture.</p></div><div style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: #111114; padding: 28px 30px">
+<h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Can the driver use it?</h3><p style="margin: 0; font-size: 15px; color: #9c9ca6">No. It is for a passenger or for review. The driver should watch the road.</p></div><div style="border: 1px solid rgba(255,255,255,.09); border-radius: 16px; background: #111114; padding: 28px 30px">
+<h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Why does the camera not start?</h3><p style="margin: 0; font-size: 15px; color: #9c9ca6">Open the page on localhost or HTTPS, then allow camera access.</p></div></div></section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: 96px">
+<div class="cta">
+<img src="assets/banner.jpg" alt="Cars with glowing tail lights on a foggy highway">
+<div class="shade" aria-hidden="true"></div>
+<div class="words"><h2>Try it on your own camera.</h2>
+<p>Test it while parked before you rely on anything it shows.</p><a href="app.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; font-weight: 600; font-size: 15px; background: #f5b544; color: #14100a; border: 1px solid #f5b544">Start camera</a></div></div></section>
+
+<footer style="max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; box-sizing: border-box; padding-top: 72px; padding-bottom: 48px">
+<div style="border-top: 1px solid rgba(255,255,255,.09); padding-top: 28px; display: flex; flex-wrap: wrap; gap: 16px 48px; font-size: 13px; color: #9c9ca6">
+<span style="margin-right: auto; color: #f4f4f5"><span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #f5b544; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px"><span style="width: 12px; height: 2px; background: #111"></span><span style="width: 8px; height: 2px; background: #111"></span><span style="width: 12px; height: 2px; background: #111"></span></span>Fog Vision</span></span><a href="LICENSE">MIT License</a></div>
+<p style="margin: 20px 0 0; font-size: 12px; color: #83838d">Images and video: <a href="assets/CREDITS.md" style="text-decoration: underline">Pexels</a>.</p></footer>
 </div>
-
 <script>
-(function () {
-'use strict';
+  var box = document.getElementById('compare'), slider = box.querySelector('input');
+  var canvas = box.querySelector('canvas'), g = canvas.getContext('2d');
+  var caption = document.getElementById('caption'), playBtn = document.getElementById('play');
+  var tabs = document.querySelectorAll('.tab[data-mode]');
+  var names = { light: 'Light fog', dense: 'Dense fog', night: 'Night vision', lane: 'Lane assist' };
+  var video = document.createElement('video'), urls = {}, wanted = 'light';
+  var playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  video.muted = true; video.loop = true; video.playsInline = true;
 
-// ---------- Presets & settings ----------
-var PARAMS = [
-  { k:'omega', name:'Haze removal (omega)', min:0, max:1, step:0.01 },
-  { k:'cgain', name:'Max contrast gain', min:1, max:10, step:0.1 },
-  { k:'flat',  name:'Flatten brightness', min:0, max:1, step:0.01 },
-  { k:'expo',  name:'Exposure', min:0.5, max:3, step:0.01 },
-  { k:'gam',   name:'Gamma', min:0.4, max:1.6, step:0.01 },
-  { k:'nr',    name:'Temporal denoise', min:0, max:0.95, step:0.01 },
-  { k:'dn',    name:'Spatial denoise', min:0, max:1, step:0.01 },
-  { k:'edge',  name:'Lane / edge highlight', min:0, max:1, step:0.01 },
-  { k:'mono',  name:'Monochrome', min:0, max:1, step:0.01 },
-  { k:'toon',  name:'Cartoon mode (0 = off, 1 = on)', min:0, max:1, step:1 },
-  { k:'levels',name:'Cartoon tone levels', min:2, max:10, step:1 },
-  { k:'ink',   name:'Cartoon outline strength', min:0, max:1, step:0.01 },
-  { k:'abst',  name:'Cartoon smoothing', min:0, max:1, step:0.01 }
-];
-var TOON_OFF = { toon:0, levels:5, ink:.9, abst:.55 };
-var PRESETS = {
-  light: { omega:.60, cgain:2.5, flat:.30, expo:1.10, gam:.95, nr:.30, dn:.30, edge:0,   mono:0 },
-  dense: { omega:.88, cgain:5,   flat:.55, expo:1.25, gam:.85, nr:.40, dn:.55, edge:0,   mono:0 },
-  lane:  { omega:.88, cgain:6,   flat:.60, expo:1.20, gam:.85, nr:.45, dn:.65, edge:.85, mono:1 },
-  night: { omega:.30, cgain:3,   flat:.70, expo:1.80, gam:.70, nr:.50, dn:.70, edge:0,   mono:0 },
-  off:   { omega:0,   cgain:1,   flat:0,   expo:1,    gam:1,   nr:0,   dn:0,   edge:0,   mono:0 },
-  toon:  { omega:.88, cgain:4,   flat:.60, expo:1.20, gam:.85, nr:.60, dn:.60, edge:.75, mono:0,
-           toon:1, levels:5, ink:.9, abst:.55 }
-};
-['light','dense','lane','night','off'].forEach(function (k) { PRESETS[k] = Object.assign({}, TOON_OFF, PRESETS[k]); });
-var STORE = 'fogvision.v1';
-var state = { preset:'dense', p:Object.assign({}, PRESETS.dense), compare:false, split:0.5 };
-try {
-  var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-  if (saved && saved.p) {
-    state.preset = saved.preset || 'custom';
-    PARAMS.forEach(function (d) { if (typeof saved.p[d.k] === 'number') state.p[d.k] = saved.p[d.k]; });
-    if (typeof saved.split === 'number') state.split = saved.split;
+  function draw() {
+    if (video.readyState < 2) return;
+    var w = canvas.width, h = canvas.height, cut = Math.round(w * slider.value / 100);
+    g.drawImage(video, w, 0, w, h, 0, 0, w, h);                  // processed
+    if (cut) g.drawImage(video, 0, 0, cut, h, 0, 0, cut, h);     // original, left of the handle
   }
-} catch (e) {}
-function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ preset:state.preset, p:state.p, split:state.split })); } catch (e) {}
-}
+  (function tick() { draw(); requestAnimationFrame(tick); })();
 
-// ---------- DOM ----------
-var $ = function (id) { return document.getElementById(id); };
-var cv = $('cv'), vid = $('vid'), bar = $('bar'), tune = $('tune'), startEl = $('start'), errEl = $('err');
-var fileIn = $('file'), fpsEl = $('fps');
-var uiVisible = true;
-
-// ---------- WebGL setup ----------
-var gl = cv.getContext('webgl', { alpha:false, antialias:false, depth:false, stencil:false,
-  preserveDrawingBuffer:false, powerPreference:'high-performance' }) ||
-  cv.getContext('experimental-webgl');
-if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; }
-
-var VS = 'attribute vec2 p; varying vec2 v; void main(){ v = p*0.5+0.5; gl_Position = vec4(p,0.0,1.0); }';
-var HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;\n' +
-  'float lum(vec3 c){ return dot(c, vec3(0.299,0.587,0.114)); }\n';
-
-var FS_ACC = HEAD +
-  'uniform sampler2D uFrame, uPrev; uniform float uK;\n' +
-  'void main(){ vec3 f = texture2D(uFrame, v).rgb; vec3 a = texture2D(uPrev, v).rgb;\n' +
-  '  gl_FragColor = vec4(mix(a, f, uK), 1.0); }';
-
-// 16 bilinear taps at +-1,+-3 source texels -> averages an 8x8 block
-var FS_DOWN1 = HEAD +
-  'uniform sampler2D uSrc; uniform vec2 uTs;\n' +
-  'void main(){ float d = 0.0, l = 0.0;\n' +
-  '  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {\n' +
-  '    vec2 o = (vec2(float(i), float(j)) - 1.5) * 2.0;\n' +
-  '    vec3 c = texture2D(uSrc, v + o*uTs).rgb;\n' +
-  '    d += min(c.r, min(c.g, c.b)); l += lum(c); }\n' +
-  '  gl_FragColor = vec4(d/16.0, l/16.0, 0.0, 1.0); }';
-
-var FS_DOWN2 = HEAD +
-  'uniform sampler2D uSrc, uMean; uniform vec2 uTs;\n' +
-  'void main(){ float s = 0.0;\n' +
-  '  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {\n' +
-  '    vec2 uv = v + (vec2(float(i), float(j)) - 1.5) * 2.0 * uTs;\n' +
-  '    s += abs(lum(texture2D(uSrc, uv).rgb) - texture2D(uMean, uv).g); }\n' +
-  '  gl_FragColor = vec4(clamp(s/16.0*4.0, 0.0, 1.0), 0.0, 0.0, 1.0); }';
-
-var FS_BLUR = HEAD +
-  'uniform sampler2D uSrc; uniform vec2 uDir;\n' +
-  'void main(){\n' +
-  '  vec4 c = texture2D(uSrc, v) * 0.2270270;\n' +
-  '  c += texture2D(uSrc, v + uDir*1.3846) * 0.3162162; c += texture2D(uSrc, v - uDir*1.3846) * 0.3162162;\n' +
-  '  c += texture2D(uSrc, v + uDir*3.2308) * 0.0702703; c += texture2D(uSrc, v - uDir*3.2308) * 0.0702703;\n' +
-  '  gl_FragColor = c; }';
-
-var FS_FINAL = HEAD +
-  'uniform sampler2D uAcc, uRaw, uMean, uDev; uniform vec2 uTs; uniform float uA;\n' +
-  'uniform float p_omega, p_cgain, p_flat, p_expo, p_gam, p_dn, p_edge, p_mono;\n' +
-  'uniform float uCompare, uSplit, uLineW;\n' +
-  'float L(vec2 o){ return lum(texture2D(uAcc, v + o*uTs).rgb); }\n' +
-  'void main(){\n' +
-  '  if (uCompare > 0.5) {\n' +
-  '    if (abs(v.x - uSplit) < uLineW) { gl_FragColor = vec4(1.0); return; }\n' +
-  '    if (v.x < uSplit) { gl_FragColor = vec4(texture2D(uRaw, v).rgb, 1.0); return; }\n' +
-  '  }\n' +
-  '  vec3 c = texture2D(uAcc, v).rgb;\n' +
-  '  vec3 I = c;\n' +
-  '  if (p_dn > 0.001) {\n' +
-  '    vec3 n = texture2D(uAcc, v + vec2( 2.0, 0.0)*uTs).rgb + texture2D(uAcc, v + vec2(-2.0, 0.0)*uTs).rgb\n' +
-  '           + texture2D(uAcc, v + vec2( 0.0, 2.0)*uTs).rgb + texture2D(uAcc, v + vec2( 0.0,-2.0)*uTs).rgb\n' +
-  '           + texture2D(uAcc, v + vec2( 1.0, 1.0)*uTs).rgb + texture2D(uAcc, v + vec2(-1.0, 1.0)*uTs).rgb\n' +
-  '           + texture2D(uAcc, v + vec2( 1.0,-1.0)*uTs).rgb + texture2D(uAcc, v + vec2(-1.0,-1.0)*uTs).rgb;\n' +
-  '    I = mix(c, n/8.0, p_dn*0.7);\n' +
-  '  }\n' +
-  '  float Y = lum(I);\n' +
-  '  vec3 chroma = clamp(I / max(Y, 0.02), 0.0, 2.0);\n' +
-  '  vec4 m = texture2D(uMean, v);\n' +
-  '  float dark = m.r, mean = m.g;\n' +
-  '  float dev = texture2D(uDev, v).r / 4.0;\n' +
-  '  float t = clamp(1.0 - p_omega*dark/uA, 0.12, 1.0);\n' +
-  '  float J = (Y - uA)/t + uA;\n' +
-  '  float mJ = (mean - uA)/t + uA;\n' +
-  '  float dJ = dev/t;\n' +
-  '  float lit = smoothstep(0.025, 0.12, mean);\n' +
-  '  float g = mix(1.0, clamp(0.075/(dJ + 0.004), 1.0, p_cgain), lit);\n' +
-  '  float mOut = mix(mJ, 0.42, p_flat*lit);\n' +
-  '  float Yo = mOut + (J - mJ)*g;\n' +
-  '  vec3 K = Yo * mix(vec3(1.0), chroma, 0.45*(1.0 - p_mono));\n' +
-  '  K = pow(clamp(K*p_expo, 0.0, 1.0), vec3(p_gam));\n' +
-  '  if (p_edge > 0.001) {\n' +
-  '    float s = 1.5;\n' +
-  '    float tl = L(vec2(-s, s)), tc = L(vec2(0.0, s)), tr = L(vec2(s, s));\n' +
-  '    float ml = L(vec2(-s, 0.0)),                       mr = L(vec2(s, 0.0));\n' +
-  '    float bl = L(vec2(-s,-s)), bc = L(vec2(0.0,-s)), br = L(vec2(s,-s));\n' +
-  '    float gx = (tr + 2.0*mr + br) - (tl + 2.0*ml + bl);\n' +
-  '    float gy = (tl + 2.0*tc + tr) - (bl + 2.0*bc + br);\n' +
-  '    float mag = length(vec2(gx, gy)) * g;\n' +
-  '    float e = smoothstep(0.16, 0.45, mag) * lit;\n' +
-  '    K = mix(K, vec3(1.0, 0.82, 0.15), e*p_edge);\n' +
-  '  }\n' +
-  '  gl_FragColor = vec4(K, 1.0);\n' +
-  '}';
-
-// ---------- Cartoon (image abstraction) shaders, run at 1/2 resolution ----------
-var TOONHEAD = HEAD +
-  // structure tensor (E, F, G) -> unit gradient direction (major eigenvector)
-  'vec2 gradDir(vec4 t){ float E = t.r, F = t.g*2.0 - 1.0, G = t.b;\n' +
-  '  float d = sqrt((E-G)*(E-G) + 4.0*F*F); float l1 = 0.5*(E + G + d);\n' +
-  '  vec2 g = vec2(l1 - G, F); float n = length(g);\n' +
-  '  if (n < 1e-4) return E >= G ? vec2(1.0, 0.0) : vec2(0.0, 1.0);\n' +
-  '  return g / n; }\n';
-
-var FS_COPY = HEAD + 'uniform sampler2D uSrc; void main(){ gl_FragColor = vec4(texture2D(uSrc, v).rgb, 1.0); }';
-
-// Sobel -> structure tensor. The gradient is stored as unit direction * sqrt(clamped magnitude), so
-// E,F,G scale linearly with edge strength and survive 8-bit storage.
-var FS_ST = HEAD +
-  'uniform sampler2D uSrc; uniform vec2 uTs;\n' +
-  'float L(vec2 o){ return lum(texture2D(uSrc, v + o*uTs).rgb); }\n' +
-  'void main(){\n' +
-  '  float tl = L(vec2(-1.0, 1.0)), tc = L(vec2(0.0, 1.0)), tr = L(vec2(1.0, 1.0));\n' +
-  '  float ml = L(vec2(-1.0, 0.0)),                         mr = L(vec2(1.0, 0.0));\n' +
-  '  float bl = L(vec2(-1.0,-1.0)), bc = L(vec2(0.0,-1.0)), br = L(vec2(1.0,-1.0));\n' +
-  '  vec2 g = vec2((tr + 2.0*mr + br) - (tl + 2.0*ml + bl), (tl + 2.0*tc + tr) - (bl + 2.0*bc + br));\n' +
-  '  float m = length(g);\n' +
-  '  vec2 u = m > 1e-5 ? g/m * sqrt(clamp(m*4.0, 0.0, 1.0)) : vec2(0.0);\n' +
-  '  gl_FragColor = vec4(u.x*u.x, u.x*u.y*0.5 + 0.5, u.y*u.y, 1.0); }';
-
-// Orientation-aligned separable bilateral filter: across edges (uAlong=0), then along them (uAlong=1).
-var FS_BILAT = TOONHEAD +
-  'uniform sampler2D uSrc, uST; uniform vec2 uTs; uniform float uAlong, uSr;\n' +
-  'void main(){\n' +
-  '  vec2 g = gradDir(texture2D(uST, v));\n' +
-  '  vec2 d = uAlong > 0.5 ? vec2(-g.y, g.x) : g;\n' +
-  '  float st = uAlong > 0.5 ? 1.5 : 1.0, sig = uAlong > 0.5 ? 4.0 : 2.0;\n' +
-  '  float k = 1.0/(2.0*uSr*uSr);\n' +
-  '  vec3 c = texture2D(uSrc, v).rgb, s = c; float ws = 1.0;\n' +
-  '  for (int i = 1; i <= 5; i++) {\n' +
-  '    float x = float(i)*st; float wsp = exp(-x*x/(2.0*sig*sig));\n' +
-  '    vec3 a = texture2D(uSrc, v + d*x*uTs).rgb, b = texture2D(uSrc, v - d*x*uTs).rgb;\n' +
-  '    vec3 da = a - c, db = b - c;\n' +
-  '    float wa = wsp*exp(-dot(da, da)*k), wb = wsp*exp(-dot(db, db)*k);\n' +
-  '    s += a*wa + b*wb; ws += wa + wb; }\n' +
-  '  gl_FragColor = vec4(s/ws, 1.0); }';
-
-// R: difference of Gaussians across the edge (outlines). G: bright-ridge detector at two widths (lane paint).
-var FS_DOG = TOONHEAD +
-  'uniform sampler2D uSrc, uST; uniform vec2 uTs;\n' +
-  'float Ls(vec2 o){ return lum(texture2D(uSrc, v + o*uTs).rgb); }\n' +
-  'void main(){\n' +
-  '  vec2 g = gradDir(texture2D(uST, v));\n' +
-  '  float s1 = 0.0, w1 = 0.0, s2 = 0.0, w2 = 0.0;\n' +
-  '  for (int i = -5; i <= 5; i++) {\n' +
-  '    float x = float(i); float l = Ls(g*x);\n' +
-  '    float a = exp(-x*x*0.5), b = exp(-x*x/5.12);\n' +
-  '    s1 += l*a; w1 += a; s2 += l*b; w2 += b; }\n' +
-  '  float D = s1/w1 - s2/w2;\n' +
-  '  float L0 = Ls(vec2(0.0));\n' +
-  '  float r1 = min(L0 - Ls(g*2.5), L0 - Ls(-g*2.5));\n' +
-  '  float r2 = min(L0 - Ls(g*6.0), L0 - Ls(-g*6.0));\n' +
-  '  gl_FragColor = vec4(clamp(D*3.0 + 0.5, 0.0, 1.0), clamp(max(r1, r2)*2.0, 0.0, 1.0), 0.0, 1.0); }';
-
-// Line integral along the edge-tangent flow: joins broken edges into long, smooth, straight strokes.
-var FS_FLOW = TOONHEAD +
-  'uniform sampler2D uSrc, uST; uniform vec2 uTs;\n' +
-  'void main(){\n' +
-  '  vec4 acc = texture2D(uSrc, v); float ws = 1.0;\n' +
-  '  vec2 g0 = gradDir(texture2D(uST, v)); vec2 t0 = vec2(-g0.y, g0.x);\n' +
-  '  for (int s = 0; s < 2; s++) {\n' +
-  '    vec2 p = v; vec2 t = s == 0 ? t0 : -t0;\n' +
-  '    for (int i = 1; i <= 8; i++) {\n' +
-  '      vec2 g = gradDir(texture2D(uST, p)); vec2 t2 = vec2(-g.y, g.x);\n' +
-  '      t = dot(t2, t) < 0.0 ? -t2 : t2;\n' +
-  '      p += t*uTs;\n' +
-  '      float x = float(i); float w = exp(-x*x/18.0);\n' +
-  '      acc += texture2D(uSrc, p)*w; ws += w; } }\n' +
-  '  gl_FragColor = acc/ws; }';
-
-// Cel shading + ink outlines + lane paint (+ compare split), full resolution, to screen.
-var FS_TOON = HEAD +
-  'uniform sampler2D uBase, uEdge, uRaw;\n' +
-  'uniform float p_levels, p_ink, p_edge, p_mono, uCompare, uSplit, uLineW;\n' +
-  'void main(){\n' +
-  '  if (uCompare > 0.5) {\n' +
-  '    if (abs(v.x - uSplit) < uLineW) { gl_FragColor = vec4(1.0); return; }\n' +
-  '    if (v.x < uSplit) { gl_FragColor = vec4(texture2D(uRaw, v).rgb, 1.0); return; }\n' +
-  '  }\n' +
-  '  vec3 c = texture2D(uBase, v).rgb; float L = lum(c);\n' +
-  '  vec3 ch = clamp(c/max(L, 0.02), 0.0, 2.0);\n' +
-  '  float f = L*p_levels;\n' +
-  '  float Lq = (floor(f) + smoothstep(0.3, 0.7, fract(f)))/p_levels;\n' +
-  '  vec3 col = Lq*mix(vec3(1.0), ch, 0.85*(1.0 - p_mono));\n' +
-  '  vec4 e = texture2D(uEdge, v);\n' +
-  '  float D = (e.r - 0.5)/3.0, R = e.g*0.5;\n' +
-  '  float ink = 1.0 - smoothstep(-0.025, -0.006, D);\n' +
-  '  col = mix(col, vec3(0.02, 0.02, 0.03), ink*p_ink);\n' +
-  '  float lane = smoothstep(0.03, 0.08, R);\n' +
-  '  col = mix(col, vec3(1.0, 0.85, 0.2), lane*p_edge);\n' +
-  '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0); }';
-
-function compile(type, src) {
-  var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Shader: ' + gl.getShaderInfoLog(s));
-  return s;
-}
-function program(fs) {
-  var pr = gl.createProgram();
-  gl.attachShader(pr, compile(gl.VERTEX_SHADER, VS));
-  gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, fs));
-  gl.bindAttribLocation(pr, 0, 'p');
-  gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('Link: ' + gl.getProgramInfoLog(pr));
-  var u = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
-  for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(pr, i); u[a.name] = gl.getUniformLocation(pr, a.name); }
-  return { pr:pr, u:u };
-}
-
-var P = {};
-if (gl) {
-  try {
-    P.acc = program(FS_ACC); P.down1 = program(FS_DOWN1); P.down2 = program(FS_DOWN2);
-    P.blur = program(FS_BLUR); P.fin = program(FS_FINAL);
-    P.copy = program(FS_COPY); P.st = program(FS_ST); P.bilat = program(FS_BILAT);
-    P.dog = program(FS_DOG); P.flow = program(FS_FLOW); P.toon = program(FS_TOON);
-  } catch (e) { errEl.textContent = e.message; gl = null; }
-}
-if (gl) {
-  var quad = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-}
-
-function newTex(w, h) {
-  var t = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  if (w) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  return t;
-}
-function newTarget(w, h) {
-  var t = newTex(w, h), f = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-  return { t:t, f:f, w:w, h:h };
-}
-function freeTarget(r) { if (r) { gl.deleteTexture(r.t); gl.deleteFramebuffer(r.f); } }
-
-var frameTex = gl ? newTex(0, 0) : null;
-var B = null;         // buffers
-var W = 0, H = 0, SW = 0, SH = 0, HW = 0, HH = 0;
-var BUFS = ['accA','accB','mean','meanT','dev','devT','enh','hA','hB','st','stT','e1','e2'];
-var resetAcc = true;
-var airA = -1, frameNo = 0, pix = null;
-
-function alloc(w, h) {
-  if (B) BUFS.forEach(function (k) { freeTarget(B[k]); });
-  W = w; H = h; SW = Math.max(1, Math.ceil(w/8)); SH = Math.max(1, Math.ceil(h/8));
-  HW = Math.max(1, Math.ceil(w/2)); HH = Math.max(1, Math.ceil(h/2));
-  B = { accA:newTarget(W,H), accB:newTarget(W,H), mean:newTarget(SW,SH), meanT:newTarget(SW,SH),
-        dev:newTarget(SW,SH), devT:newTarget(SW,SH), enh:newTarget(W,H),
-        hA:newTarget(HW,HH), hB:newTarget(HW,HH), st:newTarget(HW,HH), stT:newTarget(HW,HH),
-        e1:newTarget(HW,HH), e2:newTarget(HW,HH) };
-  cv.width = W; cv.height = H;
-  pix = new Uint8Array(SW*SH*4);
-  resetAcc = true;
-}
-
-function bindTex(unit, tex, loc) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc, unit); }
-function target(r) {
-  if (r) { gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); }
-  else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); }
-}
-function draw() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-
-function blur2(a, tmp, passes) {        // H+V applied `passes` times (default 2): a -> tmp -> a ...
-  gl.useProgram(P.blur.pr);
-  for (var pass = 0; pass < (passes || 2); pass++) {
-    target(tmp); bindTex(0, a.t, P.blur.u.uSrc); gl.uniform2f(P.blur.u.uDir, 1/a.w, 0); draw();
-    target(a);   bindTex(0, tmp.t, P.blur.u.uSrc); gl.uniform2f(P.blur.u.uDir, 0, 1/a.h); draw();
+  function setPlaying(on) {
+    playing = on;
+    playBtn.textContent = on ? 'Pause' : 'Play';
+    if (on) video.play().catch(function () { setPlaying(false); });
+    else video.pause();
   }
-}
 
-function lineW() {
-  var r = cv.getBoundingClientRect();
-  var dispScale = Math.min((r.width || W) / W, (r.height || H) / H) || 1;
-  return Math.max(1, 1.5 / dispScale) / W;
-}
-
-function renderToon(p) {
-  var u;
-  // half-res copy of the dehazed image
-  gl.useProgram(P.copy.pr); target(B.hA); bindTex(0, B.enh.t, P.copy.u.uSrc); draw();
-  // structure tensor, smoothed
-  u = P.st.u; gl.useProgram(P.st.pr); target(B.st);
-  bindTex(0, B.hA.t, u.uSrc); gl.uniform2f(u.uTs, 1/HW, 1/HH); draw();
-  blur2(B.st, B.stT, 1);
-  // edge-preserving, flow-aligned smoothing (3 iterations)
-  u = P.bilat.u; gl.useProgram(P.bilat.pr);
-  gl.uniform2f(u.uTs, 1/HW, 1/HH); gl.uniform1f(u.uSr, 0.03 + 0.22*p.abst);
-  for (var i = 0; i < 3; i++) {
-    target(B.hB); bindTex(0, B.hA.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform1f(u.uAlong, 0); draw();
-    target(B.hA); bindTex(0, B.hB.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform1f(u.uAlong, 1); draw();
+  // Each clip is fetched whole, so switching modes can keep the same moment.
+  function show(mode) {
+    wanted = mode;
+    tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.mode === mode)); });
+    var ready = urls[mode] || (urls[mode] = fetch('assets/drive_' + mode + '.mp4')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { return URL.createObjectURL(b); }));
+    ready.then(function (url) {
+      if (wanted !== mode) return;
+      var at = video.currentTime;
+      video.src = url;
+      video.addEventListener('loadedmetadata', function () { video.currentTime = at; setPlaying(playing); }, { once: true });
+      caption.textContent = 'Real app output in ' + names[mode] + ' mode, recorded from a stock video (Pexels).';
+    }).catch(function () {
+      delete urls[mode];
+      caption.textContent = 'The video could not be loaded. Open this page through a local server or website.';
+    });
   }
-  // outlines + lane ridges, then integrate them along the edge flow
-  u = P.dog.u; gl.useProgram(P.dog.pr); target(B.e1);
-  bindTex(0, B.hA.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform2f(u.uTs, 1/HW, 1/HH); draw();
-  u = P.flow.u; gl.useProgram(P.flow.pr); target(B.e2);
-  bindTex(0, B.e1.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform2f(u.uTs, 1/HW, 1/HH); draw();
-  // composite
-  u = P.toon.u; gl.useProgram(P.toon.pr); target(null);
-  bindTex(0, B.hA.t, u.uBase); bindTex(1, B.e2.t, u.uEdge); bindTex(2, frameTex, u.uRaw);
-  gl.uniform1f(u.p_levels, Math.max(2, Math.round(p.levels)));
-  gl.uniform1f(u.p_ink, p.ink); gl.uniform1f(u.p_edge, p.edge); gl.uniform1f(u.p_mono, p.mono);
-  gl.uniform1f(u.uCompare, state.compare ? 1 : 0); gl.uniform1f(u.uSplit, state.split);
-  gl.uniform1f(u.uLineW, lineW());
-  draw();
-}
 
-function estimateAirlight() {
-  target(B.mean);
-  gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.UNSIGNED_BYTE, pix);
-  var hist = new Uint32Array(256), n = SW*SH;
-  for (var i = 0; i < n; i++) hist[pix[i*4+1]]++;
-  var want = n * 0.995, acc = 0, v = 255;
-  for (var k = 0; k < 256; k++) { acc += hist[k]; if (acc >= want) { v = k; break; } }
-  var est = Math.max(0.25, v/255);
-  airA = airA < 0 ? est : 0.8*airA + 0.2*est;
-}
-
-// ---------- Source handling ----------
-var source = null;   // HTMLVideoElement or HTMLImageElement
-function srcSize() {
-  if (!source) return null;
-  var w = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height;
-  if (!w || !h) return null;
-  var s = Math.min(1, 1280/Math.max(w, h));
-  return [Math.max(8, Math.round(w*s)), Math.max(8, Math.round(h*s))];
-}
-
-function render() {
-  var sz = srcSize();
-  if (!sz) return false;
-  if (source === vid && vid.readyState < 2) return false;
-  if (!B || sz[0] !== W || sz[1] !== H) alloc(sz[0], sz[1]);
-
-  // upload frame
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, frameTex);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-
-  var p = state.p;
-  // 1. temporal denoise (ping-pong)
-  gl.useProgram(P.acc.pr);
-  target(B.accB);
-  bindTex(0, frameTex, P.acc.u.uFrame);
-  bindTex(1, B.accA.t, P.acc.u.uPrev);
-  gl.uniform1f(P.acc.u.uK, resetAcc ? 1 : 1 - p.nr);
-  draw();
-  var t = B.accA; B.accA = B.accB; B.accB = t;
-  resetAcc = false;
-  var acc = B.accA;
-
-  // 2. local dark channel + mean luminance at 1/8, blurred
-  gl.useProgram(P.down1.pr);
-  target(B.mean);
-  bindTex(0, acc.t, P.down1.u.uSrc);
-  gl.uniform2f(P.down1.u.uTs, 1/W, 1/H);
-  draw();
-  blur2(B.mean, B.meanT);
-
-  // 3. local mean absolute deviation at 1/8, blurred
-  gl.useProgram(P.down2.pr);
-  target(B.dev);
-  bindTex(0, acc.t, P.down2.u.uSrc);
-  bindTex(1, B.mean.t, P.down2.u.uMean);
-  gl.uniform2f(P.down2.u.uTs, 1/W, 1/H);
-  draw();
-  blur2(B.dev, B.devT);
-
-  // 4. airlight
-  if (airA < 0 || frameNo % 6 === 0) estimateAirlight();
-  frameNo++;
-
-  // 5. final
-  var f = P.fin, toon = p.toon > 0.5;
-  gl.useProgram(f.pr);
-  target(toon ? B.enh : null);
-  bindTex(0, acc.t, f.u.uAcc);
-  bindTex(1, frameTex, f.u.uRaw);
-  bindTex(2, B.mean.t, f.u.uMean);
-  bindTex(3, B.dev.t, f.u.uDev);
-  gl.uniform2f(f.u.uTs, 1/W, 1/H);
-  gl.uniform1f(f.u.uA, airA);
-  PARAMS.forEach(function (d) { if (f.u['p_' + d.k]) gl.uniform1f(f.u['p_' + d.k], p[d.k]); });
-  if (toon) gl.uniform1f(f.u.p_edge, 0);   // lanes are painted by the cartoon stage instead
-  gl.uniform1f(f.u.uCompare, state.compare && !toon ? 1 : 0);
-  gl.uniform1f(f.u.uSplit, state.split);
-  gl.uniform1f(f.u.uLineW, lineW());
-  draw();
-  if (toon) renderToon(p);
-  return true;
-}
-
-// ---------- Loop / FPS ----------
-var running = false, fpsCount = 0, fpsT = performance.now();
-function loop() {
-  requestAnimationFrame(loop);
-  if (!gl || !source) return;
-  var ok = false;
-  try { ok = render(); } catch (e) { console.error(e); }
-  if (ok) fpsCount++;
-  var now = performance.now();
-  if (now - fpsT >= 1000) { fpsEl.textContent = Math.round(fpsCount*1000/(now - fpsT)) + ' fps'; fpsCount = 0; fpsT = now; }
-}
-function ensureLoop() { if (!running) { running = true; requestAnimationFrame(loop); } }
-
-function enterApp() {
-  startEl.style.display = 'none';
-  $('bInfo').classList.add('live');
-  showUI(true);
-  ensureLoop();
-  wake();
-}
-
-// ---------- Camera ----------
-// Anonymous usage counts: only these fixed names are ever sent, each at most once per page load.
-var counted = {};
-function count(name) { if (counted[name]) return; counted[name] = 1; try { gtag('event', name); } catch (e) {} }
-function countMode() { count('mode_' + ({ toon:'cartoon' }[state.preset] || state.preset)); }
-var CAM_FAIL = { NotAllowedError:'denied', SecurityError:'denied', NotFoundError:'not_found', OverconstrainedError:'not_found', NotReadableError:'busy', AbortError:'busy' };
-
-// Help after a refusal. A closed pop-up only needs another tap; a real block needs the phone's settings.
-var refused = false, camPerm = null, iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-function step(en, hi) { return '<li>' + en + '<span class="hi" lang="hi">' + hi + '</span></li>'; }
-function cameraHelp() {
-  var show = function (blocked) {
-    var h, again = '<button class="big" id="bAgain">Try again / फिर से कोशिश करें</button>';
-    if (!blocked) {
-      h = '<h2>Camera permission needed</h2><p>Tap the button, then choose <b>Allow</b>.<span class="hi" lang="hi">नीचे बटन दबाएं, फिर <b>Allow</b> चुनें।</span></p>' + again;
-    } else {
-      h = '<h2>The camera is blocked</h2><p>Turn it on like this:<span class="hi" lang="hi">इसे ऐसे चालू करें:</span></p><ol>' + (iOS
-        ? step('Tap the small button beside the website address, then the <b>&hellip;</b> menu if you see one', 'वेबसाइट के पते के पास वाला छोटा बटन दबाएं, <b>&hellip;</b> दिखे तो उसे भी दबाएं') +
-          step('Open <b>Website Settings</b> and set <b>Camera</b> to <b>Allow</b>', '<b>Website Settings</b> खोलें और <b>Camera</b> को <b>Allow</b> करें')
-        : step('Tap the small icon just left of <b>fogvision.in</b> at the top', 'ऊपर <b>fogvision.in</b> के बाईं ओर वाला छोटा आइकन दबाएं') +
-          step('Open <b>Permissions</b> and turn on <b>Camera</b>', '<b>Permissions</b> खोलें और <b>Camera</b> चालू करें')) +
-        step('Come back here and tap <b>Try again</b>', 'यहां वापस आकर <b>Try again</b> दबाएं') + '</ol>' + again +
-        '<p class="tip">Still not working? ' + (iOS ? 'Open the phone&rsquo;s Settings, find your browser and allow Camera.' : 'Open the phone&rsquo;s Settings &rarr; Apps &rarr; your browser &rarr; Permissions &rarr; Camera &rarr; Allow.') + ' If you opened this inside another app, open <b>fogvision.in</b> in ' + (iOS ? 'Safari' : 'Chrome') + ' instead.</p>';
-    }
-    $('camhelp').innerHTML = h + '<p class="tip">Your camera video stays on your phone. <span lang="hi">कैमरे का वीडियो आपके फ़ोन में ही रहता है।</span></p>';
-    $('bAgain').addEventListener('click', function () { $('bStart').click(); });
-    startEl.classList.add('help'); startEl.scrollTop = 0;
-    count(blocked ? 'camera_help_blocked' : 'camera_help_tap_again');
-  };
-  // iPhones may answer 'prompt' here even after a refusal, which is right: they ask again on the next tap.
-  try {
-    navigator.permissions.query({ name:'camera' }).then(function (p) {
-      show(p.state === 'denied');
-      if (!camPerm) { camPerm = p; p.onchange = function () { if (p.state === 'granted' && startEl.classList.contains('help')) $('bStart').click(); }; }
-    }, function () { show(true); });
-  } catch (e) { show(true); }
-}
-
-var stream = null;
-// About panel: the picture keeps running behind it.
-function info(open) { $('info').classList.toggle('open', open); if (open) { count('info_opened'); $('info').scrollTop = 0; } }
-$('bInfo').addEventListener('click', function () { info(true); });
-$('bInfoX').addEventListener('click', function () { info(false); });
-$('info').addEventListener('click', function (e) { if (e.target === $('info')) info(false); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') info(false); });
-Array.prototype.forEach.call(document.querySelectorAll('.igcard'), function (a) { a.addEventListener('click', function () { count('instagram_tapped'); }); });
-
-var starting = false;
-function busy(on) { starting = on; $('bStart').disabled = on; $('bStartText').textContent = on ? 'Starting camera\u2026' : 'Start camera'; }
-function startCamera() {
-  if (starting) return;
-  errEl.textContent = '';
-  count('camera_tapped'); startEl.classList.remove('help');
-  if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; count('camera_failed_no_webgl'); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    count('camera_failed_unsupported');
-    errEl.textContent = 'Camera API not available. Open this page over HTTPS in Safari or Chrome.'; return;
-  }
-  busy(true);
-  navigator.mediaDevices.getUserMedia({
-    video: { facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 }, frameRate:{ ideal:30 } },
-    audio: false
-  }).then(function (s) {
-    busy(false);
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-    stream = s;
-    vid.srcObject = s;
-    var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {});
-    source = vid; resetAcc = true; airA = -1;
-    enterApp();
-    count('camera_started'); countMode(); if (refused) count('camera_recovered');
-  }).catch(function (e) {
-    busy(false);
-    var why = CAM_FAIL[e && e.name] || 'other';
-    count('camera_failed_' + why);
-    if (why === 'denied') { refused = true; cameraHelp(); return; }
-    errEl.textContent = 'Could not start the camera: ' + (e && (e.message || e.name) || e);
-  });
-}
-$('bStart').addEventListener('click', startCamera);
-// The camera only ever starts from a tap, so everyone sees the start screen. If it is already allowed, drop the 'tap Allow' hint.
-try {
-  navigator.permissions.query({ name:'camera' }).then(function (p) { if (p.state === 'granted') $('camhint').style.display = 'none'; }, function () {});
-} catch (e) {}
-
-// ---------- Photo test ----------
-function pickPhoto() { fileIn.value = ''; fileIn.click(); }
-$('bTest').addEventListener('click', pickPhoto);
-$('bPhoto').addEventListener('click', pickPhoto);
-fileIn.addEventListener('change', function () {
-  var f = fileIn.files && fileIn.files[0];
-  if (!f) return;
-  if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; return; }
-  var img = new Image();
-  img.onload = function () {
-    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; vid.srcObject = null; }
-    source = img; resetAcc = true; airA = -1;
-    enterApp();
-  };
-  img.onerror = function () { errEl.textContent = 'Could not read that image.'; };
-  img.src = URL.createObjectURL(f);
-});
-
-// ---------- UI ----------
-function refreshButtons() {
-  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
-    b.classList.toggle('on', b.getAttribute('data-preset') === state.preset);
-  });
-  $('bCompare').classList.toggle('on', state.compare);
-  $('bTune').classList.toggle('on', tune.classList.contains('open'));
-}
-Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
-  b.addEventListener('click', function () {
-    var k = b.getAttribute('data-preset');
-    state.preset = k; state.p = Object.assign({}, PRESETS[k]);
-    syncSliders(); refreshButtons(); save(); countMode();
-  });
-});
-$('bCompare').addEventListener('click', function () { state.compare = !state.compare; refreshButtons(); });
-$('bTune').addEventListener('click', function () { tune.classList.toggle('open'); refreshButtons(); });
-$('bFull').addEventListener('click', function () {
-  var d = document, el = d.documentElement;
-  var isFs = d.fullscreenElement || d.webkitFullscreenElement;
-  if (isFs) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
-  var req = el.requestFullscreen || el.webkitRequestFullscreen;
-  var done = function () {
-    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
-  };
-  if (req) { try { var r = req.call(el); if (r && r.then) r.then(done, function () {}); else done(); } catch (e) {} }
-  else done();
-});
-
-// Tune panel
-var sliders = {};
-PARAMS.forEach(function (d) {
-  var lab = document.createElement('label');
-  var name = document.createElement('span'); name.textContent = d.name;
-  var val = document.createElement('span'); val.className = 'v';
-  var inp = document.createElement('input');
-  inp.type = 'range'; inp.min = d.min; inp.max = d.max; inp.step = d.step;
-  inp.addEventListener('input', function () {
-    state.p[d.k] = parseFloat(inp.value); val.textContent = (+inp.value).toFixed(2);
-    state.preset = 'custom'; refreshButtons(); save();
-  });
-  lab.appendChild(name); lab.appendChild(val); lab.appendChild(inp);
-  tune.insertBefore(lab, document.getElementById('tuneCredit'));
-  sliders[d.k] = { inp:inp, val:val };
-});
-function syncSliders() {
-  PARAMS.forEach(function (d) { var s = sliders[d.k]; s.inp.value = state.p[d.k]; s.val.textContent = (+state.p[d.k]).toFixed(2); });
-}
-syncSliders(); refreshButtons();
-
-function showUI(on) {
-  uiVisible = on;
-  bar.classList.toggle('hidden', !on);
-  tune.classList.toggle('hidden', !on);
-  $('bInfo').classList.toggle('hidden', !on);
-  $('zoom').classList.toggle('hidden', !on);
-  wakeUI();
-}
-// Less to look at while driving: the controls go away after 8 seconds without a touch. A tap on the picture brings them back.
-var IDLE_MS = 8000, idleTimer = 0;
-function wakeUI() {
-  clearTimeout(idleTimer);
-  if (uiVisible) idleTimer = setTimeout(function () {
-    var busy = !source || startEl.style.display !== 'none' || Object.keys(fingers).length ||
-      tune.classList.contains('open') || $('info').classList.contains('open');
-    if (busy) wakeUI(); else showUI(false);
-  }, IDLE_MS);
-}
-['pointerdown', 'pointerup', 'wheel', 'input'].forEach(function (t) { document.addEventListener(t, wakeUI, { capture:true, passive:true }); });
-bar.addEventListener('scroll', wakeUI, { passive:true });
-document.addEventListener('keydown', function () { if (uiVisible) wakeUI(); else if (source) showUI(true); });
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && source) showUI(true); });
-
-// Tap the picture: toggle UI. In compare mode, drag to move the split.
-var ptr = null;
-function splitFromEvent(e) {
-  var r = cv.getBoundingClientRect();
-  if (!W) return state.split;
-  var s = Math.min(r.width / W, r.height / H), dw = W*s, x0 = r.left + (r.width - dw)/2;
-  return Math.min(1, Math.max(0, (e.clientX - x0) / dw));
-}
-// Pinch (or mouse wheel) to zoom, one finger to move around. Only the display is enlarged; the processing does not change.
-var zoom = 1, panX = 0, panY = 0, ZOOM_MAX = 6, fingers = {};
-function applyZoom() {
-  var vw = cv.clientWidth, vh = cv.clientHeight, s = W ? Math.min(vw / W, vh / H) : 0;
-  var mx = Math.max(0, (W*s*zoom - vw) / 2), my = Math.max(0, (H*s*zoom - vh) / 2);
-  panX = Math.min(mx, Math.max(-mx, panX)); panY = Math.min(my, Math.max(-my, panY));
-  cv.style.transform = zoom === 1 ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
-  $('zoom').classList.toggle('on', zoom > 1);
-  $('zoom').textContent = zoom.toFixed(1) + '\u00d7  \u2715';
-}
-// Zoom to z, moving whatever was under (x0,y0) to (x1,y1).
-function zoomTo(z, x0, y0, x1, y1) {
-  z = Math.min(ZOOM_MAX, Math.max(1, z)); if (z < 1.03) z = 1;
-  var cx = cv.clientWidth / 2, cy = cv.clientHeight / 2, k = z / zoom;
-  panX = x1 - cx - (x0 - cx - panX)*k; panY = y1 - cy - (y0 - cy - panY)*k;
-  zoom = z; applyZoom(); if (z > 1) count('zoomed');
-}
-function resetZoom() { zoom = 1; panX = panY = 0; applyZoom(); }
-function pinch() {
-  var k = Object.keys(fingers); if (k.length < 2) return null;
-  var a = fingers[k[0]], b = fingers[k[1]];
-  return { x:(a.x + b.x)/2, y:(a.y + b.y)/2, d:Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z:zoom };
-}
-var grip = null;
-$('zoom').addEventListener('click', resetZoom);
-window.addEventListener('resize', applyZoom);
-cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(zoom * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY, e.clientX, e.clientY); }, { passive:false });
-
-cv.addEventListener('pointerdown', function (e) {
-  fingers[e.pointerId] = { x:e.clientX, y:e.clientY };
-  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  tapped = false;
-  grip = pinch();
-  if (grip) { ptr = null; return; }   // second finger: this is a pinch, not a tap or a drag
-  ptr = { x:e.clientX, y:e.clientY, id:e.pointerId, drag:false, far:false };
-  if (state.compare) {
-    var r = cv.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H), dw = W*s, x0 = r.left + (r.width - dw)/2;
-    if (Math.abs(e.clientX - (x0 + state.split*dw)) < 44) ptr.drag = true;
-  }
-});
-cv.addEventListener('pointermove', function (e) {
-  var f = fingers[e.pointerId]; if (!f) return;
-  var dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
-  if (grip) {
-    var g = pinch(); if (!g) return;
-    zoomTo(grip.z * g.d / grip.d, grip.x, grip.y, g.x, g.y);
-    grip.x = g.x; grip.y = g.y;
-    return;
-  }
-  if (ptr && ptr.id === e.pointerId) {
-    if (ptr.drag) { state.split = splitFromEvent(e); return; }
-    if (Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) >= 10) ptr.far = true;
-    if (!ptr.far) return;
-  }
-  if (zoom > 1) { panX += dx; panY += dy; applyZoom(); }
-});
-// The controls change on 'click', the last event of a tap. Any earlier, and the same tap would also press the button that just appeared.
-var tapped = false;
-cv.addEventListener('click', function () { if (tapped) showUI(!uiVisible); tapped = false; });
-function lift(e) {
-  delete fingers[e.pointerId];
-  grip = pinch();
-  if (!ptr || ptr.id !== e.pointerId) return;
-  if (ptr.drag) save();
-  else if (!ptr.far && e.type === 'pointerup') tapped = true;
-  ptr = null;
-}
-cv.addEventListener('pointerup', lift);
-cv.addEventListener('pointercancel', lift);
-
-// ---------- Wake lock ----------
-var wakeLock = null;
-function wake() {
-  try {
-    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-    if (wakeLock && !wakeLock.released) return;
-    navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
-  } catch (e) {}
-}
-document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState === 'visible' && source) {
-    wake();
-    if (source === vid) { var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {}); }
-  }
-});
-
-// Context loss: simplest robust recovery is a reload
-cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); setTimeout(function () { location.reload(); }, 500); });
-
-// Read-only debug hook (used by the paper's figure scripts): read back any intermediate buffer as RGBA8.
-window.__fog = { state:state, get A() { return airA; }, get size() { return [W, H]; },
-  get frames() { return frameNo; },
-  buffers: function () { return B ? BUFS.slice() : []; },
-  // Test harnesses only: feed any <canvas>/<img>/<video> through the pipeline.
-  setSource: function (el) { source = el; resetAcc = true; airA = -1; enterApp(); },
-  read: function (name) {
-    var r = B && B[name]; if (!r) return null;
-    var px = new Uint8Array(r.w * r.h * 4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, r.f);
-    gl.readPixels(0, 0, r.w, r.h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return { w:r.w, h:r.h, data:Array.prototype.slice.call(px) };
-  } };
-})();
+  slider.addEventListener('input', function () { box.style.setProperty('--pos', slider.value + '%'); });
+  playBtn.addEventListener('click', function () { setPlaying(!playing); });
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.mode); }); });
+  show('light');
 </script>
 </body>
 </html>

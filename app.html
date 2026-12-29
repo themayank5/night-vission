@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <!--
-  EXPERIMENTAL COPY of ../index.html used at /test. Production is the file in the parent folder.
   Fog Vision: real-time fog & night enhancement for the phone camera.
   Copyright (c) 2026 Narendra Sisodiya. Released under the MIT License.
   Source: https://github.com/nsisodiya/fog-vision
@@ -10,79 +9,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Fog Vision: real-time on-device fog and low-light enhancement for your phone camera. Nothing is uploaded.">
-<base href="/test/">
-<link rel="manifest" href="app.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fog Lab">
-<meta name="robots" content="noindex,nofollow">
-<title>Fog Vision Lab (experimental)</title>
+<meta name="description" content="See a foggy or dark road more clearly through your camera, live.">
+<title>Fog Vision</title>
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  :root { --amber:#ffb300; --amber-d:#a86f00; --bg:#000; --panel:rgba(18,18,20,.88); --txt:#eee; --mut:#999; }
+  :root { --amber:#ffb300; --bg:#0b0c0f; --panel:rgba(22,24,29,.92); --line:#2c2f37; --txt:#f2f2f4; --mut:#9a9da6; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); overflow:hidden;
-    font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; touch-action:none; }
+  html,body { margin:0; height:100%; background:#000; color:var(--txt); overflow:hidden;
+    font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; touch-action:none; }
   #cv { position:fixed; inset:0; width:100%; height:100%; object-fit:contain; display:block; background:#000; }
   #vid { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
-  button { font:inherit; color:var(--txt); background:#222; border:1px solid #333; border-radius:8px;
-    padding:7px 11px; cursor:pointer; white-space:nowrap; }
+  button, select { font:inherit; color:var(--txt); background:#1d1f25; border:1px solid var(--line); border-radius:10px;
+    min-height:40px; padding:8px 14px; cursor:pointer; white-space:nowrap; }
+  button:hover, select:hover { border-color:#545965; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--amber); outline-offset:2px; }
   button.on { background:var(--amber); color:#000; border-color:var(--amber); font-weight:600; }
-  button:active { filter:brightness(1.3); }
-  #bar { position:fixed; left:0; right:0; top:0; display:flex; gap:6px; align-items:center; overflow-x:auto;
-    padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px);
-    background:linear-gradient(#000c,#0000); transition:opacity .25s; scrollbar-width:none; }
-  #bar::-webkit-scrollbar { display:none; }
-  #bar .sep { width:1px; height:24px; background:#444; flex:none; }
-  #fps { margin-left:auto; color:var(--amber); font-variant-numeric:tabular-nums; padding:0 6px; flex:none; }
+  button:active { filter:brightness(1.25); }
+
+  #bar { position:fixed; left:0; right:0; top:0; display:flex; flex-direction:column; gap:8px; transition:opacity .25s;
+    padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 18px calc(env(safe-area-inset-left) + 10px);
+    background:linear-gradient(#000d,#0000); }
+  #bar .row { display:flex; gap:8px; align-items:center; justify-content:safe center; overflow-x:auto; scrollbar-width:none; }
+  #bar .row > * { flex:none; }
+  #bar .modes button { border-radius:999px; }
+  #bar .tools button, #bar .tools select { min-height:34px; padding:4px 12px; font-size:13px; }
+  #bar select { max-width:240px; }
+  #fps { color:var(--amber); font-size:13px; font-variant-numeric:tabular-nums; min-width:52px; text-align:right; }
   .hidden { opacity:0 !important; pointer-events:none !important; }
-  #tune { position:fixed; right:calc(env(safe-area-inset-right) + 8px); top:calc(env(safe-area-inset-top) + 56px);
-    width:min(320px,calc(100vw - 16px)); max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 72px);
-    overflow-y:auto; background:var(--panel); border:1px solid #333; border-radius:12px; padding:10px 12px; display:none; }
+
+  #tune { position:fixed; right:calc(env(safe-area-inset-right) + 10px); top:calc(env(safe-area-inset-top) + 112px);
+    width:min(320px,calc(100vw - 20px)); max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 128px);
+    overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:8px 14px; display:none; }
   #tune.open { display:block; }
-  #tune label { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin:6px 0 10px; font-size:13px; }
+  #tune label { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin:8px 0 10px; font-size:13px; }
   #tune label span.v { color:var(--amber); font-variant-numeric:tabular-nums; }
   #tune input[type=range] { grid-column:1/3; width:100%; accent-color:var(--amber); }
-  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
-    padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);
-    background:radial-gradient(ellipse at 50% 40%,#2a2210 0%,#000 70%); text-align:center; }
-  #start h1 { margin:0; font-size:32px; letter-spacing:.5px; color:var(--amber); }
-  #start p { margin:0; max-width:420px; color:#ccc; }
-  #start .big { font-size:18px; padding:14px 26px; border-radius:12px; background:var(--amber); color:#000; border:0; font-weight:700; }
-  #start .link { background:none; border:0; color:var(--amber); text-decoration:underline; }
-  #start .safety { border:1px solid var(--amber-d); background:#1a1406; color:#ffd27a; border-radius:10px; padding:10px 14px; max-width:420px; }
-  #start small { color:var(--mut); max-width:420px; }
-  #err { color:#ff7a6a; max-width:420px; }
-  .igcard { display:flex; align-items:center; gap:12px; width:100%; max-width:360px; padding:10px 12px;
-    border-radius:16px; text-decoration:none; color:#fff; text-align:left; position:relative;
-    background:linear-gradient(#141416,#141416) padding-box,
-      linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;
-    border:2px solid transparent; box-shadow:0 6px 24px rgba(214,41,118,.28); transition:transform .15s, box-shadow .15s; }
-  .igcard:hover, .igcard:active { transform:translateY(-1px); box-shadow:0 8px 30px rgba(214,41,118,.45); }
-  .igava { flex:none; width:46px; height:46px; border-radius:50%; padding:2px;
-    background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
-  .igava span { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%;
-    background:#141416; border:2px solid #141416; font-weight:800; font-size:15px; letter-spacing:.5px; color:#fff; }
-  .igtxt { flex:1; min-width:0; line-height:1.25; }
-  .igtxt small { display:block; color:#aaa; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
-  .igtxt b { display:block; font-size:15px; }
-  .igtxt em { display:flex; align-items:center; gap:4px; font-style:normal; color:#ccc; font-size:12.5px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .igtxt em svg { flex:none; }
-  .igbtn { flex:none; padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; color:#fff;
-    background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf); box-shadow:0 2px 10px rgba(214,41,118,.5); }
-  #tune .igcard { margin:8px 0 2px; max-width:none; }
-  .oss { color:#888; font-size:12.5px; display:flex; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap; }
-  .oss a { color:#ddd; text-decoration:none; border:1px solid #333; border-radius:999px; padding:4px 10px; display:inline-flex; align-items:center; gap:6px; }
-  .oss a:hover { border-color:var(--amber); color:#fff; }
-  #tune .oss { margin-top:10px; }
-  #tune .igcard { gap:9px; padding:8px 9px; }
-  #tune .igava { width:36px; height:36px; }
-  #tune .igava span { font-size:12px; }
-  #tune .igtxt b { font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #tune .igtxt em { font-size:11.5px; }
-  #tune .igbtn { padding:7px 11px; font-size:12px; }
+
+  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:16px;
+    overflow-y:auto; touch-action:pan-y; text-align:center; background:radial-gradient(ellipse at 50% 35%,#1d1f27 0%,var(--bg) 65%);
+    padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px); }
+  #start > * { flex:none; width:100%; max-width:380px; margin:0; }
+  #start h1 { font-size:36px; line-height:1.1; letter-spacing:-.5px; }
+  #start h1 span { color:var(--amber); }
+  #start h1 a { color:inherit; text-decoration:none; }
+  #start .lead { color:#c9cbd2; }
+  #start .field { text-align:left; font-size:13px; color:var(--mut); }
+  #start select { display:block; width:100%; margin-top:6px; min-height:46px; font-size:15px; color:var(--txt); text-overflow:ellipsis; }
+  #start .big { display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; font-size:17px; font-weight:700;
+    background:var(--amber); color:#000; border-color:var(--amber); border-radius:14px; }
+  #bStart:disabled { opacity:.7; }
+  #camhint { font-size:13px; color:var(--mut); }
+  #start .second { min-height:46px; border-radius:14px; background:transparent; }
+  #err { color:#ff8577; }
+  #err:empty { display:none; }
+  #start .safety { font-size:13px; color:#d9c08a; border-top:1px solid var(--line); padding-top:14px; }
+
+  #camhelp { display:none; text-align:left; background:#17181d; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  #camhelp h2 { margin:0 0 4px; font-size:18px; color:var(--amber); }
+  #camhelp p { color:#c9cbd2; margin:0 0 8px; }
+  #camhelp ol { margin:8px 0; padding-left:22px; }
+  #camhelp li { margin:0 0 9px; }
+  #camhelp .hi { display:block; color:var(--mut); }
+  #camhelp button { width:100%; margin-top:6px; }
+  #camhelp .tip { font-size:12.5px; color:var(--mut); margin:10px 0 0; }
+  /* while help is open, only the help, the title and the safety note stay */
+  #start.help > *:not(h1):not(.safety):not(#camhelp) { display:none; }
+  #start.help #camhelp { display:block; }
+
+  #zoom { position:fixed; left:calc(env(safe-area-inset-left) + 10px); bottom:calc(env(safe-area-inset-bottom) + 10px); display:none;
+    border-radius:999px; background:#000a; border-color:#fff5; font-variant-numeric:tabular-nums; }
+  #zoom.on { display:block; }
 </style>
 </head>
 <body>
@@ -91,33 +88,38 @@
 <input id="file" type="file" accept="image/*" hidden>
 
 <div id="bar" class="hidden">
-  <button data-preset="light">Light fog</button>
-  <button data-preset="dense">Dense fog</button>
-  <button data-preset="lane">Lane assist</button>
-  <button data-preset="night">Night boost</button>
-  <button data-preset="toon">Cartoon</button>
-  <button data-preset="off">Off</button>
-  <span class="sep"></span>
-  <button id="bCompare">Compare</button>
-  <button id="bTune">Tune</button>
-  <button id="bFull">Fullscreen</button>
-  <button id="bPhoto" title="Test with a photo">Photo</button>
-  <span id="fps">-- fps</span>
+  <div class="row modes" role="group" aria-label="Picture mode">
+    <button data-preset="light">Light fog</button>
+    <button data-preset="dense">Dense fog</button>
+    <button data-preset="lane">Lane assist</button>
+    <button data-preset="night">Night vision</button>
+    <button data-preset="toon">Cartoon</button>
+    <button data-preset="off">Off</button>
+  </div>
+  <div class="row tools">
+    <select id="camLive" class="cam" aria-label="Camera"></select>
+    <button id="bCompare">Compare</button>
+    <button id="bTune">Tune</button>
+    <button id="bFull">Fullscreen</button>
+    <button id="bPhoto" title="Test with a photo">Photo</button>
+    <span id="fps">-- fps</span>
+  </div>
 </div>
 
-<div id="tune"><div id="tuneCredit"><a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a><div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div></div></div>
+<div id="tune"></div>
+
+<button id="zoom" aria-label="Zoom. Tap to go back to the full picture"></button>
 
 <div id="start">
-  <h1>Fog Vision Lab</h1>
-  <p>Private test page. <b>RedMode</b> marks things that move on their own. <b>AI boxes</b> marks people, animals and vehicles. <b>Fog meter</b> warns when the view is too poor, and <b>Red lights</b> circles tail lamps in fog. Both are experiments: never rely on them. Everything runs on your phone.</p>
-  <div class="safety"><b>Safety:</b> For a passenger or a dashboard-mounted phone. The driver should not hold or watch the screen.</div>
-  <button class="big" id="bStart">Start camera</button>
-  <button class="link" id="bTest">or test with a photo</button>
-  <button class="link" id="bVideo">or test with a recorded video</button>
-  <div id="err"></div>
-  <small>This only enhances what the camera can already see. It does not replace fog lights, low speed or a safe following distance.</small>
-  <a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a>
-  <div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
+  <h1><a href="./" title="Back to home">Fog <span>Vision</span></a></h1>
+  <p class="lead">See a foggy or dark road more clearly, live. Your video stays on this device.</p>
+  <label class="field">Camera<select id="camStart" class="cam"></select></label>
+  <button class="big" id="bStart"><span id="bStartText">Start camera</span></button>
+  <div id="camhint">Your browser will ask for the camera. Choose <b>Allow</b>.</div>
+  <div id="camhelp" role="alert"></div>
+  <button class="second" id="bTest">Test with a photo</button>
+  <div id="err" role="alert"></div>
+  <p class="safety"><b>Safety:</b> for a passenger or a dashboard-mounted device. The driver should not hold or watch the screen. It does not replace fog lights or slow driving.</p>
 </div>
 
 <script>
@@ -135,23 +137,24 @@ var PARAMS = [
   { k:'dn',    name:'Spatial denoise', min:0, max:1, step:0.01 },
   { k:'edge',  name:'Lane / edge highlight', min:0, max:1, step:0.01 },
   { k:'mono',  name:'Monochrome', min:0, max:1, step:0.01 },
+  { k:'lift',  name:'Night vision strength', min:0, max:1, step:0.01 },
   { k:'toon',  name:'Cartoon mode (0 = off, 1 = on)', min:0, max:1, step:1 },
   { k:'levels',name:'Cartoon tone levels', min:2, max:10, step:1 },
   { k:'ink',   name:'Cartoon outline strength', min:0, max:1, step:0.01 },
   { k:'abst',  name:'Cartoon smoothing', min:0, max:1, step:0.01 }
 ];
-var TOON_OFF = { toon:0, levels:5, ink:.9, abst:.55 };
+var TOON_OFF = { toon:0, levels:5, ink:.9, abst:.55, lift:0 };
 var PRESETS = {
   light: { omega:.60, cgain:2.5, flat:.30, expo:1.10, gam:.95, nr:.30, dn:.30, edge:0,   mono:0 },
   dense: { omega:.88, cgain:5,   flat:.55, expo:1.25, gam:.85, nr:.40, dn:.55, edge:0,   mono:0 },
   lane:  { omega:.88, cgain:6,   flat:.60, expo:1.20, gam:.85, nr:.45, dn:.65, edge:.85, mono:1 },
-  night: { omega:.30, cgain:3,   flat:.70, expo:1.80, gam:.70, nr:.50, dn:.70, edge:0,   mono:0 },
+  night: { omega:.15, cgain:1.6, flat:0,   expo:1,    gam:1,   nr:.80, dn:.80, edge:0,   mono:.35, lift:1 },
   off:   { omega:0,   cgain:1,   flat:0,   expo:1,    gam:1,   nr:0,   dn:0,   edge:0,   mono:0 },
   toon:  { omega:.88, cgain:4,   flat:.60, expo:1.20, gam:.85, nr:.60, dn:.60, edge:.75, mono:0,
-           toon:1, levels:5, ink:.9, abst:.55 }
+           toon:1, levels:5, ink:.9, abst:.55, lift:0 }
 };
 ['light','dense','lane','night','off'].forEach(function (k) { PRESETS[k] = Object.assign({}, TOON_OFF, PRESETS[k]); });
-var STORE = 'fogvision.test.v1';
+var STORE = 'fogvision.v1';
 var state = { preset:'dense', p:Object.assign({}, PRESETS.dense), compare:false, split:0.5 };
 try {
   var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
@@ -184,7 +187,8 @@ var HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\npr
 var FS_ACC = HEAD +
   'uniform sampler2D uFrame, uPrev; uniform float uK;\n' +
   'void main(){ vec3 f = texture2D(uFrame, v).rgb; vec3 a = texture2D(uPrev, v).rgb;\n' +
-  '  gl_FragColor = vec4(mix(a, f, uK), 1.0); }';
+  '  float k = max(uK, smoothstep(0.08, 0.22, abs(lum(f) - lum(a))));\n' +
+  '  gl_FragColor = vec4(mix(a, f, k), 1.0); }';
 
 // 16 bilinear taps at +-1,+-3 source texels -> averages an 8x8 block
 var FS_DOWN1 = HEAD +
@@ -215,7 +219,7 @@ var FS_BLUR = HEAD +
 var FS_FINAL = HEAD +
   'uniform sampler2D uAcc, uRaw, uMean, uDev; uniform vec2 uTs; uniform float uA;\n' +
   'uniform float p_omega, p_cgain, p_flat, p_expo, p_gam, p_dn, p_edge, p_mono;\n' +
-  'uniform float uCompare, uSplit, uLineW;\n' +
+  'uniform float uCompare, uSplit, uLineW, uGain;\n' +
   'float L(vec2 o){ return lum(texture2D(uAcc, v + o*uTs).rgb); }\n' +
   'void main(){\n' +
   '  if (uCompare > 0.5) {\n' +
@@ -246,6 +250,7 @@ var FS_FINAL = HEAD +
   '  float Yo = mOut + (J - mJ)*g;\n' +
   '  vec3 K = Yo * mix(vec3(1.0), chroma, 0.45*(1.0 - p_mono));\n' +
   '  K = pow(clamp(K*p_expo, 0.0, 1.0), vec3(p_gam));\n' +
+  '  K = clamp(K * (1.0 + uGain) / (1.0 + uGain*lum(K)), 0.0, 1.0);\n' +
   '  if (p_edge > 0.001) {\n' +
   '    float s = 1.5;\n' +
   '    float tl = L(vec2(-s, s)), tc = L(vec2(0.0, s)), tr = L(vec2(s, s));\n' +
@@ -415,7 +420,7 @@ var B = null;         // buffers
 var W = 0, H = 0, SW = 0, SH = 0, HW = 0, HH = 0;
 var BUFS = ['accA','accB','mean','meanT','dev','devT','enh','hA','hB','st','stT','e1','e2'];
 var resetAcc = true;
-var airA = -1, frameNo = 0, pix = null;
+var airA = -1, sceneL = 0.5, frameNo = 0, pix = null;
 
 function alloc(w, h) {
   if (B) BUFS.forEach(function (k) { freeTarget(B[k]); });
@@ -484,8 +489,10 @@ function renderToon(p) {
 function estimateAirlight() {
   target(B.mean);
   gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.UNSIGNED_BYTE, pix);
-  var hist = new Uint32Array(256), n = SW*SH;
-  for (var i = 0; i < n; i++) hist[pix[i*4+1]]++;
+  var hist = new Uint32Array(256), n = SW*SH, sum = 0;
+  for (var i = 0; i < n; i++) { hist[pix[i*4+1]]++; sum += pix[i*4+1]; }
+  var meanL = sum / n / 255;
+  sceneL = airA < 0 ? meanL : 0.8*sceneL + 0.2*meanL;
   var want = n * 0.995, acc = 0, v = 255;
   for (var k = 0; k < 256; k++) { acc += hist[k]; if (acc >= want) { v = k; break; } }
   var est = Math.max(0.25, v/255);
@@ -502,6 +509,10 @@ function srcSize() {
   return [Math.max(8, Math.round(w*s)), Math.max(8, Math.round(h*s))];
 }
 
+// Where the browser can tell us about new camera frames, average each one only once.
+var fresh = true, hasFrameCb = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+if (hasFrameCb) vid.requestVideoFrameCallback(function onFrame() { fresh = true; vid.requestVideoFrameCallback(onFrame); });
+
 function render() {
   var sz = srcSize();
   if (!sz) return false;
@@ -517,14 +528,16 @@ function render() {
 
   var p = state.p;
   // 1. temporal denoise (ping-pong)
-  gl.useProgram(P.acc.pr);
-  target(B.accB);
-  bindTex(0, frameTex, P.acc.u.uFrame);
-  bindTex(1, B.accA.t, P.acc.u.uPrev);
-  gl.uniform1f(P.acc.u.uK, resetAcc ? 1 : 1 - p.nr);
-  draw();
-  var t = B.accA; B.accA = B.accB; B.accB = t;
-  resetAcc = false;
+  if (resetAcc || fresh || source !== vid || !hasFrameCb) {
+    gl.useProgram(P.acc.pr);
+    target(B.accB);
+    bindTex(0, frameTex, P.acc.u.uFrame);
+    bindTex(1, B.accA.t, P.acc.u.uPrev);
+    gl.uniform1f(P.acc.u.uK, resetAcc ? 1 : 1 - p.nr);
+    draw();
+    var t = B.accA; B.accA = B.accB; B.accB = t;
+    resetAcc = false; fresh = false;
+  }
   var acc = B.accA;
 
   // 2. local dark channel + mean luminance at 1/8, blurred
@@ -558,6 +571,7 @@ function render() {
   bindTex(3, B.dev.t, f.u.uDev);
   gl.uniform2f(f.u.uTs, 1/W, 1/H);
   gl.uniform1f(f.u.uA, airA);
+  gl.uniform1f(f.u.uGain, p.lift * Math.min(12, Math.max(0, 0.35/Math.max(sceneL, 0.02) - 1)));
   PARAMS.forEach(function (d) { if (f.u['p_' + d.k]) gl.uniform1f(f.u['p_' + d.k], p[d.k]); });
   if (toon) gl.uniform1f(f.u.p_edge, 0);   // lanes are painted by the cartoon stage instead
   gl.uniform1f(f.u.uCompare, state.compare && !toon ? 1 : 0);
@@ -575,7 +589,7 @@ function loop() {
   if (!gl || !source) return;
   var ok = false;
   try { ok = render(); } catch (e) { console.error(e); }
-  if (ok) { fpsCount++; if (window.__lab) window.__lab.frame(source, cv); }
+  if (ok) fpsCount++;
   var now = performance.now();
   if (now - fpsT >= 1000) { fpsEl.textContent = Math.round(fpsCount*1000/(now - fpsT)) + ' fps'; fpsCount = 0; fpsT = now; }
 }
@@ -589,27 +603,123 @@ function enterApp() {
 }
 
 // ---------- Camera ----------
+var CAM_FAIL = { NotAllowedError:'denied', SecurityError:'denied', NotFoundError:'not_found', OverconstrainedError:'not_found', NotReadableError:'busy', AbortError:'busy' };
+
+// Help after a refusal. A closed pop-up only needs another tap; a real block needs the phone's settings.
+var camPerm = null, iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+function step(en, hi) { return '<li>' + en + '<span class="hi" lang="hi">' + hi + '</span></li>'; }
+function cameraHelp() {
+  var show = function (blocked) {
+    var h, again = '<button class="big" id="bAgain">Try again / फिर से कोशिश करें</button>';
+    if (!blocked) {
+      h = '<h2>Camera permission needed</h2><p>Tap the button, then choose <b>Allow</b>.<span class="hi" lang="hi">नीचे बटन दबाएं, फिर <b>Allow</b> चुनें।</span></p>' + again;
+    } else {
+      h = '<h2>The camera is blocked</h2><p>Turn it on like this:<span class="hi" lang="hi">इसे ऐसे चालू करें:</span></p><ol>' + (iOS
+        ? step('Tap the small button beside the website address, then the <b>&hellip;</b> menu if you see one', 'वेबसाइट के पते के पास वाला छोटा बटन दबाएं, <b>&hellip;</b> दिखे तो उसे भी दबाएं') +
+          step('Open <b>Website Settings</b> and set <b>Camera</b> to <b>Allow</b>', '<b>Website Settings</b> खोलें और <b>Camera</b> को <b>Allow</b> करें')
+        : step('Tap the small icon just left of the website address at the top', 'ऊपर वेबसाइट के पते के बाईं ओर वाला छोटा आइकन दबाएं') +
+          step('Open <b>Permissions</b> and turn on <b>Camera</b>', '<b>Permissions</b> खोलें और <b>Camera</b> चालू करें')) +
+        step('Come back here and tap <b>Try again</b>', 'यहां वापस आकर <b>Try again</b> दबाएं') + '</ol>' + again +
+        '<p class="tip">Still not working? ' + (iOS ? 'Open the phone&rsquo;s Settings, find your browser and allow Camera.' : 'Open the phone&rsquo;s Settings &rarr; Apps &rarr; your browser &rarr; Permissions &rarr; Camera &rarr; Allow.') + ' If you opened this inside another app, open this page in ' + (iOS ? 'Safari' : 'Chrome') + ' instead.</p>';
+    }
+    $('camhelp').innerHTML = h + '<p class="tip">Your camera video stays on your phone. <span lang="hi">कैमरे का वीडियो आपके फ़ोन में ही रहता है।</span></p>';
+    $('bAgain').addEventListener('click', function () { $('bStart').click(); });
+    startEl.classList.add('help'); startEl.scrollTop = 0;
+  };
+  // iPhones may answer 'prompt' here even after a refusal, which is right: they ask again on the next tap.
+  try {
+    navigator.permissions.query({ name:'camera' }).then(function (p) {
+      show(p.state === 'denied');
+      if (!camPerm) { camPerm = p; p.onchange = function () { if (p.state === 'granted' && startEl.classList.contains('help')) $('bStart').click(); }; }
+    }, function () { show(true); });
+  } catch (e) { show(true); }
+}
+
 var stream = null;
-$('bStart').addEventListener('click', function () {
+// ---------- Camera picker ----------
+var CAM_STORE = 'fogvision.camera', camId = '';
+try { camId = localStorage.getItem(CAM_STORE) || ''; } catch (e) {}
+var camSelects = Array.prototype.slice.call(document.querySelectorAll('.cam'));
+function setCamera(id) {
+  camId = id;
+  try { localStorage.setItem(CAM_STORE, id); } catch (e) {}
+  camSelects.forEach(function (sel) { sel.value = id; });
+}
+function listCameras() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  navigator.mediaDevices.enumerateDevices().then(function (all) {
+    var cams = all.filter(function (d) { return d.kind === 'videoinput' && d.deviceId; });
+    var track = stream && stream.getVideoTracks()[0];
+    var current = track && track.getSettings ? track.getSettings().deviceId : camId;
+    camSelects.forEach(function (sel) {
+      sel.textContent = '';
+      sel.appendChild(new Option('Default camera', ''));
+      cams.forEach(function (c, i) { sel.appendChild(new Option(c.label || 'Camera ' + (i + 1), c.deviceId)); });
+      sel.value = cams.some(function (c) { return c.deviceId === current; }) ? current : '';
+    });
+  }, function () {});
+}
+camSelects.forEach(function (sel) {
+  sel.addEventListener('change', function () {
+    setCamera(sel.value);
+    sel.blur();
+    if (sel.id === 'camLive') startCamera();
+  });
+});
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', listCameras);
+listCameras();
+
+// A camera that is unplugged or taken away must not leave its last frame looking live.
+function watchStream(s) {
+  s.getVideoTracks().forEach(function (t) {
+    t.addEventListener('ended', function () {
+      if (stream !== s) return;
+      stream = null; source = null; vid.srcObject = null;
+      showUI(false); tune.classList.remove('open'); resetZoom(); refreshButtons();
+      startEl.style.display = '';
+      errEl.textContent = 'The camera was disconnected. Plug it in and start again.';
+    });
+  });
+}
+
+var starting = false;
+function busy(on) { starting = on; $('bStart').disabled = on; $('bStartText').textContent = on ? 'Starting camera\u2026' : 'Start camera'; }
+function startCamera() {
+  if (starting) return;
   errEl.textContent = '';
+  startEl.classList.remove('help');
   if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     errEl.textContent = 'Camera API not available. Open this page over HTTPS in Safari or Chrome.'; return;
   }
+  busy(true);
   navigator.mediaDevices.getUserMedia({
-    video: { facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 }, frameRate:{ ideal:30 } },
+    video: Object.assign({ width:{ ideal:1920 }, height:{ ideal:1080 }, frameRate:{ ideal:30 } },
+      camId ? { deviceId:{ exact:camId } } : { facingMode:{ ideal:'environment' } }),
     audio: false
   }).then(function (s) {
+    busy(false);
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     stream = s;
     vid.srcObject = s;
     var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {});
     source = vid; resetAcc = true; airA = -1;
     enterApp();
+    listCameras(); watchStream(s);
   }).catch(function (e) {
-    errEl.textContent = 'Could not start the camera: ' + (e && (e.message || e.name) || e);
+    busy(false);
+    var why = CAM_FAIL[e && e.name] || 'other';
+    if (why === 'denied') { cameraHelp(); return; }
+    // the remembered camera is gone: fall back to the default one
+    if (camId && why === 'not_found') { setCamera(''); startCamera(); return; }
+    (startEl.style.display === 'none' ? window.alert : function (m) { errEl.textContent = m; })('Could not start the camera: ' + (e && (e.message || e.name) || e));
   });
-});
+}
+$('bStart').addEventListener('click', startCamera);
+// The camera only ever starts from a tap, so everyone sees the start screen. If it is already allowed, drop the 'tap Allow' hint.
+try {
+  navigator.permissions.query({ name:'camera' }).then(function (p) { if (p.state === 'granted') $('camhint').style.display = 'none'; }, function () {});
+} catch (e) {}
 
 // ---------- Photo test ----------
 function pickPhoto() { fileIn.value = ''; fileIn.click(); }
@@ -671,7 +781,7 @@ PARAMS.forEach(function (d) {
     state.preset = 'custom'; refreshButtons(); save();
   });
   lab.appendChild(name); lab.appendChild(val); lab.appendChild(inp);
-  tune.insertBefore(lab, document.getElementById('tuneCredit'));
+  tune.appendChild(lab);
   sliders[d.k] = { inp:inp, val:val };
 });
 function syncSliders() {
@@ -683,7 +793,23 @@ function showUI(on) {
   uiVisible = on;
   bar.classList.toggle('hidden', !on);
   tune.classList.toggle('hidden', !on);
+  $('zoom').classList.toggle('hidden', !on);
+  wakeUI();
 }
+// Less to look at while driving: the controls go away after 8 seconds without a touch. A tap on the picture brings them back.
+var IDLE_MS = 8000, idleTimer = 0;
+function wakeUI() {
+  clearTimeout(idleTimer);
+  if (uiVisible) idleTimer = setTimeout(function () {
+    var busy = !source || startEl.style.display !== 'none' || Object.keys(fingers).length ||
+      tune.classList.contains('open');
+    if (busy) wakeUI(); else showUI(false);
+  }, IDLE_MS);
+}
+['pointerdown', 'pointerup', 'wheel', 'input'].forEach(function (t) { document.addEventListener(t, wakeUI, { capture:true, passive:true }); });
+bar.addEventListener('scroll', wakeUI, { capture:true, passive:true });
+document.addEventListener('keydown', function () { if (uiVisible) wakeUI(); else if (source) showUI(true); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && source) showUI(true); });
 
 // Tap the picture: toggle UI. In compare mode, drag to move the split.
 var ptr = null;
@@ -693,25 +819,75 @@ function splitFromEvent(e) {
   var s = Math.min(r.width / W, r.height / H), dw = W*s, x0 = r.left + (r.width - dw)/2;
   return Math.min(1, Math.max(0, (e.clientX - x0) / dw));
 }
+// Pinch (or mouse wheel) to zoom, one finger to move around. Only the display is enlarged; the processing does not change.
+var zoom = 1, panX = 0, panY = 0, ZOOM_MAX = 6, fingers = {};
+function applyZoom() {
+  var vw = cv.clientWidth, vh = cv.clientHeight, s = W ? Math.min(vw / W, vh / H) : 0;
+  var mx = Math.max(0, (W*s*zoom - vw) / 2), my = Math.max(0, (H*s*zoom - vh) / 2);
+  panX = Math.min(mx, Math.max(-mx, panX)); panY = Math.min(my, Math.max(-my, panY));
+  cv.style.transform = zoom === 1 ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+  $('zoom').classList.toggle('on', zoom > 1);
+  $('zoom').textContent = zoom.toFixed(1) + '\u00d7  \u2715';
+}
+// Zoom to z, moving whatever was under (x0,y0) to (x1,y1).
+function zoomTo(z, x0, y0, x1, y1) {
+  z = Math.min(ZOOM_MAX, Math.max(1, z)); if (z < 1.03) z = 1;
+  var cx = cv.clientWidth / 2, cy = cv.clientHeight / 2, k = z / zoom;
+  panX = x1 - cx - (x0 - cx - panX)*k; panY = y1 - cy - (y0 - cy - panY)*k;
+  zoom = z; applyZoom();
+}
+function resetZoom() { zoom = 1; panX = panY = 0; applyZoom(); }
+function pinch() {
+  var k = Object.keys(fingers); if (k.length < 2) return null;
+  var a = fingers[k[0]], b = fingers[k[1]];
+  return { x:(a.x + b.x)/2, y:(a.y + b.y)/2, d:Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z:zoom };
+}
+var grip = null;
+$('zoom').addEventListener('click', resetZoom);
+window.addEventListener('resize', applyZoom);
+cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(zoom * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY, e.clientX, e.clientY); }, { passive:false });
+
 cv.addEventListener('pointerdown', function (e) {
-  ptr = { x:e.clientX, y:e.clientY, id:e.pointerId, drag:false };
+  fingers[e.pointerId] = { x:e.clientX, y:e.clientY };
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  tapped = false;
+  grip = pinch();
+  if (grip) { ptr = null; return; }   // second finger: this is a pinch, not a tap or a drag
+  ptr = { x:e.clientX, y:e.clientY, id:e.pointerId, drag:false, far:false };
   if (state.compare) {
     var r = cv.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H), dw = W*s, x0 = r.left + (r.width - dw)/2;
-    if (Math.abs(e.clientX - (x0 + state.split*dw)) < 44) { ptr.drag = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
+    if (Math.abs(e.clientX - (x0 + state.split*dw)) < 44) ptr.drag = true;
   }
 });
 cv.addEventListener('pointermove', function (e) {
-  if (!ptr || ptr.id !== e.pointerId) return;
-  if (ptr.drag) { state.split = splitFromEvent(e); }
+  var f = fingers[e.pointerId]; if (!f) return;
+  var dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
+  if (grip) {
+    var g = pinch(); if (!g) return;
+    zoomTo(grip.z * g.d / grip.d, grip.x, grip.y, g.x, g.y);
+    grip.x = g.x; grip.y = g.y;
+    return;
+  }
+  if (ptr && ptr.id === e.pointerId) {
+    if (ptr.drag) { state.split = splitFromEvent(e); return; }
+    if (Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) >= 10) ptr.far = true;
+    if (!ptr.far) return;
+  }
+  if (zoom > 1) { panX += dx; panY += dy; applyZoom(); }
 });
-cv.addEventListener('pointerup', function (e) {
+// The controls change on 'click', the last event of a tap. Any earlier, and the same tap would also press the button that just appeared.
+var tapped = false;
+cv.addEventListener('click', function () { if (tapped) showUI(!uiVisible); tapped = false; });
+function lift(e) {
+  delete fingers[e.pointerId];
+  grip = pinch();
   if (!ptr || ptr.id !== e.pointerId) return;
-  var moved = Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y);
   if (ptr.drag) save();
-  else if (moved < 10) showUI(!uiVisible);
+  else if (!ptr.far && e.type === 'pointerup') tapped = true;
   ptr = null;
-});
-cv.addEventListener('pointercancel', function () { ptr = null; });
+}
+cv.addEventListener('pointerup', lift);
+cv.addEventListener('pointercancel', lift);
 
 // ---------- Wake lock ----------
 var wakeLock = null;
@@ -732,7 +908,7 @@ document.addEventListener('visibilitychange', function () {
 // Context loss: simplest robust recovery is a reload
 cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); setTimeout(function () { location.reload(); }, 500); });
 
-// Read-only debug hook (used by the paper's figure scripts): read back any intermediate buffer as RGBA8.
+// Read-only debug hook (for testing): read back any intermediate buffer as RGBA8.
 window.__fog = { state:state, get A() { return airA; }, get size() { return [W, H]; },
   get frames() { return frameNo; },
   buffers: function () { return B ? BUFS.slice() : []; },
@@ -748,7 +924,5 @@ window.__fog = { state:state, get A() { return airA; }, get size() { return [W, 
   } };
 })();
 </script>
-<script src="see.js"></script>
-<script src="lab.js"></script>
 </body>
 </html>
