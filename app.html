@@ -980,17 +980,17 @@ var MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/eff
 var objectsOn = false, found = [], foundW = 0, foundH = 0;
 var boxes = $('boxes'), bx = boxes.getContext('2d');
 // The detector runs in a background worker, so the video never waits for it.
-function detectorWorker() {
+function detectorWorker(scope) {
   var detector = null, stamp = 0;
-  self.onmessage = function (e) {
+  scope.onmessage = function (e) {
     var m = e.data;
     if (m.frame) {
-      var list = [];
+      var list = [], error = '';
       try {
         stamp = Math.max(stamp + 1, Math.round(performance.now()));
         list = detector.detectForVideo(m.frame, stamp).detections;
-      } catch (_) {}
-      self.postMessage({ list:list, w:m.frame.width, h:m.frame.height, id:m.id });
+      } catch (err) { error = String(err); }
+      scope.postMessage({ list:list, error:error, w:m.frame.width, h:m.frame.height, id:m.id });
       m.frame.close();
       return;
     }
@@ -1001,32 +1001,59 @@ function detectorWorker() {
       var lib = self.module.exports;
       return lib.FilesetResolver.forVisionTasks(m.mp + '/wasm').then(function (files) {
         var make = function (delegate) {
+          // Give it a canvas: on iPhones the library otherwise asks for a page canvas, which a worker does not have.
           return lib.ObjectDetector.createFromOptions(files, { baseOptions:{ modelAssetPath:m.model, delegate:delegate },
+            canvas:typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : undefined,
             runningMode:'VIDEO', scoreThreshold:0.3, maxResults:20 });
         };
         return make('GPU').catch(function () { return make('CPU'); });
       });
-    }).then(function (d) { detector = d; self.postMessage({ ready:true }); },
-            function (err) { self.postMessage({ failed:String(err) }); });
+    }).then(function (d) { detector = d; scope.postMessage({ ready:true }); },
+            function (err) { scope.postMessage({ failed:String(err && err.message || err) }); });
   };
 }
-var worker = null, loading = null, askedId = 0, looking = false;
-function loadDetector() {
-  return loading || (loading = new Promise(function (ok, fail) {
-    var url = URL.createObjectURL(new Blob(['(' + detectorWorker.toString() + ')()'], { type:'text/javascript' }));
-    worker = new Worker(url);
-    var broken = function () { worker.terminate(); worker = null; loading = null; looking = false; fail(); };
-    worker.onerror = broken;
+var worker = null, loading = null, askedId = 0, looking = false, onPage = false, errors = 0, pageTook = 0;
+// Stands in for the worker when the browser cannot run the detector there. The video then pauses briefly for each look.
+function pageDetector() {
+  var port = {}, scope = { postMessage:function (m) { port.onmessage({ data:m }); } };
+  detectorWorker(scope);
+  port.postMessage = function (m) {
+    setTimeout(function () { var began = performance.now(); scope.onmessage({ data:m }); if (m.frame) pageTook = performance.now() - began; }, 0);
+  };
+  port.terminate = function () {};
+  return port;
+}
+function startDetector() {
+  return new Promise(function (ok, fail) {
+    var broken = function (why) { if (worker) worker.terminate(); worker = null; looking = false; fail(why); };
+    try {
+      if (onPage) worker = pageDetector();
+      else {
+        var url = URL.createObjectURL(new Blob(['(' + detectorWorker.toString() + ')(self)'], { type:'text/javascript' }));
+        worker = new Worker(url);
+        worker.onerror = function (e) { broken(e.message || 'worker error'); };
+      }
+    } catch (e) { return broken(String(e)); }
     worker.onmessage = function (e) {
       var m = e.data;
       if (m.ready) return ok();
-      if (m.failed) return broken();
+      if (m.failed) return broken(m.failed);
       looking = false;
+      errors = m.error ? errors + 1 : 0;
+      // loaded, but every look fails: move to the page
+      if (errors >= 3 && !onPage) { errors = 0; onPage = true; worker.terminate(); worker = null; loading = null; loadDetector().catch(function () {}); return; }
       if (!objectsOn || m.id !== askedId || startEl.style.display !== 'none') return;
       foundW = m.w; foundH = m.h;
       found = track(m.list);
     };
     worker.postMessage({ mp:MP, model:MODEL });
+  });
+}
+function loadDetector() {
+  return loading || (loading = startDetector().catch(function (why) {
+    if (onPage) { loading = null; onPage = false; throw why; }
+    onPage = true;
+    return startDetector().catch(function (again) { loading = null; onPage = false; throw again; });
   }));
 }
 // A single look is unreliable, so objects are remembered from one look to the next:
@@ -1068,16 +1095,19 @@ function track(list) {
   });
 }
 // Send the next frame as soon as the worker has finished the last one.
+var small = document.createElement('canvas');
 function detect() {
   if (!objectsOn) return;
-  setTimeout(detect, 60);
+  setTimeout(detect, onPage ? Math.min(900, Math.max(150, 3 * pageTook)) : 60);
   var ready = worker && source && startEl.style.display === 'none' && !document.hidden && (source !== vid || vid.readyState >= 2);
   if (!ready) { found = []; tracks = []; return; }
   if (looking) return;
   var w = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height;
   var k = Math.min(1, 640 / Math.max(w, h));   // the model looks at a small picture anyway
   looking = true;
-  createImageBitmap(source, { resizeWidth:Math.round(w*k), resizeHeight:Math.round(h*k) }).then(function (frame) {
+  small.width = Math.round(w*k); small.height = Math.round(h*k);
+  small.getContext('2d').drawImage(source, 0, 0, small.width, small.height);
+  createImageBitmap(small).then(function (frame) {
     if (!worker) { looking = false; return frame.close(); }
     worker.postMessage({ frame:frame, id:++askedId }, [frame]);
   }, function () { looking = false; });
@@ -1113,9 +1143,10 @@ $('bObjects').addEventListener('click', function () {
   loadDetector().then(function () {
     if (!objectsOn) return;
     btn.lastElementChild.textContent = 'Objects'; detect(); drawBoxes();
-  }, function () {
+  }, function (why) {
     objectsOn = false; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
     btn.lastElementChild.textContent = 'Retry';
+    window.alert('Object names could not start on this device.\n' + (why || ''));
   });
 });
 
