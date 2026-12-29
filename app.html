@@ -9,6 +9,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="See a foggy or dark road more clearly through your camera, live.">
 <title>Fog Vision</title>
 <link rel="icon" href="favicon.ico">
@@ -827,8 +830,14 @@ $('bFull').addEventListener('click', function () {
     try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
   };
   if (req) { try { var r = req.call(el); if (r && r.then) r.then(done, function () {}); else done(); } catch (e) {} }
-  else done();
+  else {
+    // iPhone browsers have no fullscreen for web pages; opened from the Home Screen, the app fills the screen instead.
+    window.alert('This iPhone browser cannot go full screen.\n\nFor full screen: tap the Share button, choose "Add to Home Screen", then open Fog Vision from the new icon.');
+    done();
+  }
 });
+// already full screen when opened from the Home Screen
+if (navigator.standalone) $('bFull').style.display = 'none';
 
 // Tune panel
 var sliders = {};
@@ -1000,6 +1009,12 @@ function detectorWorker(scope) {
       return;
     }
     // load: the CommonJS build is fetched and run here, as a worker cannot import it directly
+    // The library draws with WebGL even on the processor. Some iPhones have none in a worker: give up here, so the page takes over.
+    var onScreen = typeof document !== 'undefined';
+    if (!onScreen && !(typeof OffscreenCanvas === 'function' && new OffscreenCanvas(1, 1).getContext('webgl2'))) {
+      return scope.postMessage({ failed:'no WebGL in the background thread' });
+    }
+    var newCanvas = function () { return onScreen ? document.createElement('canvas') : new OffscreenCanvas(1, 1); };
     fetch(m.mp + '/vision_bundle.cjs').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (code) {
       self.exports = {}; self.module = { exports:self.exports };
       (0, eval)(code);
@@ -1008,7 +1023,7 @@ function detectorWorker(scope) {
         var make = function (delegate) {
           // Give it a canvas: on iPhones the library otherwise asks for a page canvas, which a worker does not have.
           return lib.ObjectDetector.createFromOptions(files, { baseOptions:{ modelAssetPath:m.model, delegate:delegate },
-            canvas:typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : undefined,
+            canvas:newCanvas(),
             runningMode:'VIDEO', scoreThreshold:0.3, maxResults:20 });
         };
         // Processor first: some phone graphics chips run the model without any error and find nothing.
