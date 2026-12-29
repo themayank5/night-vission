@@ -27,24 +27,68 @@
   button.on { background:var(--amber); color:#000; border-color:var(--amber); font-weight:600; }
   button:active { filter:brightness(1.25); }
 
-  #bar { position:fixed; left:0; right:0; top:0; display:flex; flex-direction:column; gap:8px; transition:opacity .25s;
-    padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 18px calc(env(safe-area-inset-left) + 10px);
-    background:linear-gradient(#000d,#0000); }
-  #bar .row { display:flex; gap:8px; align-items:center; justify-content:safe center; overflow-x:auto; scrollbar-width:none; }
-  #bar .row > * { flex:none; }
-  #bar .modes button { border-radius:999px; }
-  #bar .tools button, #bar .tools select { min-height:34px; padding:4px 12px; font-size:13px; }
-  #bar select { max-width:240px; }
-  #fps { color:var(--amber); font-size:13px; font-variant-numeric:tabular-nums; min-width:52px; text-align:right; }
+  /* Camera screen: each group of controls has its own corner, and the middle stays clear. */
+  #bar { position:fixed; inset:0; pointer-events:none; transition:opacity .25s; }
+  #bar button, #bar select, #bar a { pointer-events:auto; }
+  #bar.hidden * { pointer-events:none !important; }
+  #bar svg, #tune svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #bar button, #bar .chip, #bar .back { background:rgba(14,14,17,.74); border:1px solid #ffffff1f; border-radius:12px;
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  #bar button, #bar .back { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; min-width:44px; padding:0 14px; color:var(--txt); }
+  #bar button.on { background:var(--amber); color:#000; border-color:var(--amber); }
+  #top { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:10px;
+    padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) 22px calc(env(safe-area-inset-left) + 16px);
+    background:linear-gradient(#0009,#0000); }
+  #top .brand { font-weight:600; font-size:16px; margin:0 6px; white-space:nowrap; }
+  #top .brand span { color:var(--amber); }
+  #top .chip { display:flex; align-items:center; gap:8px; padding-left:12px; min-width:0; pointer-events:auto; }
+  #top .chip select { background:transparent; border:0; min-height:42px; padding:0 8px 0 0; max-width:240px; min-width:0; text-overflow:ellipsis; }
+  #top .chip option { background:#1d1f25; }
+  #top .gap { flex:1; }
+  #fps { color:#c9cbd2; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; background:#0e0e11bd; border-radius:999px; padding:4px 12px; }
+  #rail { position:absolute; right:calc(env(safe-area-inset-right) + 16px); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; }
+  #bar #rail button { flex-direction:column; gap:4px; width:76px; height:68px; padding:0; border-radius:14px; font-size:12px; }
+  #modes { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 16px);
+    display:flex; gap:4px; padding:5px; max-width:calc(100% - 20px); overflow-x:auto; scrollbar-width:none; pointer-events:auto;
+    background:rgba(14,14,17,.74); border:1px solid #ffffff1f; border-radius:16px; }
+  #bar #modes button { flex:none; background:transparent; border-color:transparent; min-height:42px; border-radius:11px; color:#d2d3d9; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  #bar #modes button.on { background:var(--amber); color:#000; }
   .hidden { opacity:0 !important; pointer-events:none !important; }
 
-  #tune { position:fixed; right:calc(env(safe-area-inset-right) + 10px); top:calc(env(safe-area-inset-top) + 112px);
-    width:min(320px,calc(100vw - 20px)); max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 128px);
-    overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:8px 14px; display:none; }
+  #tune { position:fixed; right:calc(env(safe-area-inset-right) + 16px); top:calc(env(safe-area-inset-top) + 76px);
+    bottom:calc(env(safe-area-inset-bottom) + 16px); width:320px; overflow-y:auto; touch-action:pan-y; background:var(--panel);
+    border:1px solid var(--line); border-radius:18px; padding:14px 18px; display:none; scrollbar-width:thin; scrollbar-color:#555a66 transparent; }
   #tune.open { display:block; }
+  #tune header { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:16px; margin-bottom:8px; }
+  #tune header button { min-height:36px; padding:0 8px; background:transparent; border:0; display:flex; align-items:center; }
   #tune label { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin:8px 0 10px; font-size:13px; }
   #tune label span.v { color:var(--amber); font-variant-numeric:tabular-nums; }
   #tune input[type=range] { grid-column:1/3; width:100%; accent-color:var(--amber); }
+  #bReset { width:100%; margin-top:8px; }
+  @media (min-width:960px) { #bar.tuning #modes { left:16px; transform:none; } }
+  #bar.tuning #rail { display:none; }
+
+  /* narrow screens: less in the top bar */
+  @media (max-width:860px) { #top .brand, #fps { display:none; } #top { gap:8px; padding-left:calc(env(safe-area-inset-left) + 12px); padding-right:calc(env(safe-area-inset-right) + 12px); }
+    #bTune span { display:none; } #bar #bTune { padding:0; } }
+  /* phone held upright: modes and tools share a dock at the bottom */
+  @media (max-width:700px) and (orientation:portrait) {
+    #top .chip { flex:1; } #top .chip select { flex:1; } #top .gap { display:none; }
+    #rail { left:0; right:0; top:auto; bottom:0; transform:none; flex-direction:row; justify-content:center; gap:24px;
+      padding:8px 0 calc(env(safe-area-inset-bottom) + 14px); background:#0c0c0f; }
+    #bPhoto { order:-1; }
+    #modes { left:0; right:0; transform:none; max-width:none; bottom:calc(env(safe-area-inset-bottom) + 90px); border-radius:0;
+      border-width:1px 0 0; background:#0c0c0f; padding:10px 12px 4px; }
+    #tune { left:10px; right:10px; width:auto; top:auto; max-height:60%; bottom:calc(env(safe-area-inset-bottom) + 10px); }
+  }
+  /* phone held sideways, as it sits in a car */
+  @media (max-height:500px) and (orientation:landscape) {
+    #top { padding-top:calc(env(safe-area-inset-top) + 8px); }
+    #rail { top:calc(env(safe-area-inset-top) + 62px); transform:none; gap:8px; right:calc(env(safe-area-inset-right) + 12px); }
+    #bar #rail button { height:62px; }
+    #modes { left:calc(env(safe-area-inset-left) + 12px); transform:none; bottom:calc(env(safe-area-inset-bottom) + 8px); max-width:calc(100% - 120px); }
+    #tune { top:calc(env(safe-area-inset-top) + 60px); bottom:calc(env(safe-area-inset-bottom) + 8px); }
+  }
 
   #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:16px;
     overflow-y:auto; touch-action:pan-y; text-align:center; background:radial-gradient(ellipse at 50% 35%,#1d1f27 0%,var(--bg) 65%);
@@ -77,18 +121,34 @@
   #start.help > *:not(h1):not(.safety):not(#camhelp) { display:none; }
   #start.help #camhelp { display:block; }
 
-  #zoom { position:fixed; left:calc(env(safe-area-inset-left) + 10px); bottom:calc(env(safe-area-inset-bottom) + 10px); display:none;
+  #boxes { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #zoom { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 74px); display:none;
     border-radius:999px; background:#000a; border-color:#fff5; font-variant-numeric:tabular-nums; }
   #zoom.on { display:block; }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<canvas id="boxes" aria-hidden="true"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <input id="file" type="file" accept="image/*" hidden>
 
 <div id="bar" class="hidden">
-  <div class="row modes" role="group" aria-label="Picture mode">
+  <div id="top">
+    <a class="back" href="./" title="Back to home" aria-label="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span class="brand">Fog <span>Vision</span></span>
+    <label class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/></svg><select id="camLive" class="cam" aria-label="Camera"></select></label>
+    <div class="gap"></div>
+    <span id="fps">-- fps</span>
+    <button id="bTune" aria-label="Adjust picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Adjust</span></button>
+    <button id="bFull" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="rail" role="group" aria-label="Tools">
+    <button id="bObjects" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3M20 16v3a1 1 0 01-1 1h-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg><span>Objects</span></button>
+    <button id="bCompare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/></svg><span>Compare</span></button>
+    <button id="bPhoto" title="Test with a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>Photo</span></button>
+  </div>
+  <div id="modes" role="group" aria-label="Picture mode">
     <button data-preset="light">Light fog</button>
     <button data-preset="dense">Dense fog</button>
     <button data-preset="lane">Lane assist</button>
@@ -96,17 +156,11 @@
     <button data-preset="toon">Cartoon</button>
     <button data-preset="off">Off</button>
   </div>
-  <div class="row tools">
-    <select id="camLive" class="cam" aria-label="Camera"></select>
-    <button id="bCompare">Compare</button>
-    <button id="bTune">Tune</button>
-    <button id="bFull">Fullscreen</button>
-    <button id="bPhoto" title="Test with a photo">Photo</button>
-    <span id="fps">-- fps</span>
-  </div>
 </div>
 
-<div id="tune"></div>
+<div id="tune">
+  <header><span>Adjust picture</span><button id="bTuneClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+</div>
 
 <button id="zoom" aria-label="Zoom. Tap to go back to the full picture"></button>
 
@@ -740,12 +794,15 @@ fileIn.addEventListener('change', function () {
 });
 
 // ---------- UI ----------
+var lastPreset = 'light';
 function refreshButtons() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
     b.classList.toggle('on', b.getAttribute('data-preset') === state.preset);
   });
   $('bCompare').classList.toggle('on', state.compare);
   $('bTune').classList.toggle('on', tune.classList.contains('open'));
+  bar.classList.toggle('tuning', tune.classList.contains('open'));
+  if (PRESETS[state.preset]) lastPreset = state.preset;
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
   b.addEventListener('click', function () {
@@ -788,6 +845,13 @@ function syncSliders() {
   PARAMS.forEach(function (d) { var s = sliders[d.k]; s.inp.value = state.p[d.k]; s.val.textContent = (+state.p[d.k]).toFixed(2); });
 }
 syncSliders(); refreshButtons();
+var reset = document.createElement('button'); reset.id = 'bReset'; reset.textContent = 'Reset this mode';
+reset.addEventListener('click', function () {
+  state.preset = lastPreset; state.p = Object.assign({}, PRESETS[lastPreset]);
+  syncSliders(); refreshButtons(); save();
+});
+tune.appendChild(reset);
+$('bTuneClose').addEventListener('click', function () { tune.classList.remove('open'); refreshButtons(); });
 
 function showUI(on) {
   uiVisible = on;
@@ -908,8 +972,155 @@ document.addEventListener('visibilitychange', function () {
 // Context loss: simplest robust recovery is a reload
 cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); setTimeout(function () { location.reload(); }, 500); });
 
+// ---------- Object names ----------
+// Google's MediaPipe detector (EfficientDet-Lite2, 80 everyday object names). It is fetched only when the
+// Objects button is first pressed, and runs on this device: camera frames are not sent anywhere.
+var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+var MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite';
+var objectsOn = false, found = [], foundW = 0, foundH = 0;
+var boxes = $('boxes'), bx = boxes.getContext('2d');
+// The detector runs in a background worker, so the video never waits for it.
+function detectorWorker() {
+  var detector = null, stamp = 0;
+  self.onmessage = function (e) {
+    var m = e.data;
+    if (m.frame) {
+      var list = [];
+      try {
+        stamp = Math.max(stamp + 1, Math.round(performance.now()));
+        list = detector.detectForVideo(m.frame, stamp).detections;
+      } catch (_) {}
+      self.postMessage({ list:list, w:m.frame.width, h:m.frame.height, id:m.id });
+      m.frame.close();
+      return;
+    }
+    // load: the CommonJS build is fetched and run here, as a worker cannot import it directly
+    fetch(m.mp + '/vision_bundle.cjs').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (code) {
+      self.exports = {}; self.module = { exports:self.exports };
+      (0, eval)(code);
+      var lib = self.module.exports;
+      return lib.FilesetResolver.forVisionTasks(m.mp + '/wasm').then(function (files) {
+        var make = function (delegate) {
+          return lib.ObjectDetector.createFromOptions(files, { baseOptions:{ modelAssetPath:m.model, delegate:delegate },
+            runningMode:'VIDEO', scoreThreshold:0.3, maxResults:20 });
+        };
+        return make('GPU').catch(function () { return make('CPU'); });
+      });
+    }).then(function (d) { detector = d; self.postMessage({ ready:true }); },
+            function (err) { self.postMessage({ failed:String(err) }); });
+  };
+}
+var worker = null, loading = null, askedId = 0, looking = false;
+function loadDetector() {
+  return loading || (loading = new Promise(function (ok, fail) {
+    var url = URL.createObjectURL(new Blob(['(' + detectorWorker.toString() + ')()'], { type:'text/javascript' }));
+    worker = new Worker(url);
+    var broken = function () { worker.terminate(); worker = null; loading = null; looking = false; fail(); };
+    worker.onerror = broken;
+    worker.onmessage = function (e) {
+      var m = e.data;
+      if (m.ready) return ok();
+      if (m.failed) return broken();
+      looking = false;
+      if (!objectsOn || m.id !== askedId || startEl.style.display !== 'none') return;
+      foundW = m.w; foundH = m.h;
+      found = track(m.list);
+    };
+    worker.postMessage({ mp:MP, model:MODEL });
+  }));
+}
+// A single look is unreliable, so objects are remembered from one look to the next:
+// a box appears once it is seen twice (or once, if the detector is sure), moves smoothly,
+// keeps its most likely name, and stays for a moment when it is missed.
+var tracks = [];
+function overlap(a, b) {
+  var w = Math.min(a.originX + a.width, b.originX + b.width) - Math.max(a.originX, b.originX);
+  var h = Math.min(a.originY + a.height, b.originY + b.height) - Math.max(a.originY, b.originY);
+  return w > 0 && h > 0 ? w*h / (a.width*a.height + b.width*b.height - w*h) : 0;
+}
+function track(list) {
+  var free = tracks.slice();
+  list.slice().sort(function (a, b) { return b.categories[0].score - a.categories[0].score; }).forEach(function (d) {
+    var b = d.boundingBox, c = d.categories[0], t = null, best = 0.3;
+    free.forEach(function (o) { var v = overlap(o.box, b); if (v > best) { best = v; t = o; } });
+    if (!t) {
+      if (c.score < 0.45 || tracks.some(function (o) { return overlap(o.box, b) > 0.5; })) return;   // too faint, or a second name for one thing
+      t = { box:{ originX:b.originX, originY:b.originY, width:b.width, height:b.height }, votes:{}, hits:0, score:c.score, shown:false };
+      tracks.push(t);
+    } else {
+      free.splice(free.indexOf(t), 1);
+      for (var k in t.box) t.box[k] += (b[k] - t.box[k]) * 0.6;
+    }
+    t.hits++; t.misses = 0; t.seen = true;
+    t.score += (c.score - t.score) * 0.4;
+    for (var n in t.votes) t.votes[n] *= 0.8;
+    t.votes[c.categoryName] = (t.votes[c.categoryName] || 0) + c.score;
+    t.name = Object.keys(t.votes).sort(function (x, y) { return t.votes[y] - t.votes[x]; })[0];
+    if (t.hits >= 2 || c.score >= 0.65) t.shown = true;
+  });
+  tracks = tracks.filter(function (t) {
+    if (t.seen) { t.seen = false; return true; }
+    t.misses++;
+    return t.misses <= (t.shown ? 6 : 1);
+  });
+  return tracks.filter(function (t) { return t.shown; }).map(function (t) {
+    return { boundingBox:t.box, categories:[{ categoryName:t.name, score:t.score }] };
+  });
+}
+// Send the next frame as soon as the worker has finished the last one.
+function detect() {
+  if (!objectsOn) return;
+  setTimeout(detect, 60);
+  var ready = worker && source && startEl.style.display === 'none' && !document.hidden && (source !== vid || vid.readyState >= 2);
+  if (!ready) { found = []; tracks = []; return; }
+  if (looking) return;
+  var w = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height;
+  var k = Math.min(1, 640 / Math.max(w, h));   // the model looks at a small picture anyway
+  looking = true;
+  createImageBitmap(source, { resizeWidth:Math.round(w*k), resizeHeight:Math.round(h*k) }).then(function (frame) {
+    if (!worker) { looking = false; return frame.close(); }
+    worker.postMessage({ frame:frame, id:++askedId }, [frame]);
+  }, function () { looking = false; });
+}
+function drawBoxes() {
+  if (!objectsOn) return;
+  requestAnimationFrame(drawBoxes);
+  var dpr = window.devicePixelRatio || 1, vw = boxes.clientWidth, vh = boxes.clientHeight;
+  if (boxes.width !== Math.round(vw*dpr) || boxes.height !== Math.round(vh*dpr)) { boxes.width = Math.round(vw*dpr); boxes.height = Math.round(vh*dpr); }
+  bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  bx.clearRect(0, 0, vw, vh);
+  if (!foundW || startEl.style.display !== 'none') return;
+  // where the picture really is on screen, including any zoom
+  var r = cv.getBoundingClientRect(), s = Math.min(r.width / foundW, r.height / foundH);
+  var x0 = r.left + (r.width - foundW*s)/2, y0 = r.top + (r.height - foundH*s)/2;
+  bx.font = '600 15px system-ui, sans-serif'; bx.textBaseline = 'middle'; bx.lineWidth = 3;
+  found.forEach(function (d) {
+    var b = d.boundingBox, c = d.categories[0], x = x0 + b.originX*s, y = y0 + b.originY*s;
+    var text = c.categoryName + ' ' + Math.round(c.score*100) + '%';
+    bx.strokeStyle = '#ffb000'; bx.strokeRect(x, y, b.width*s, b.height*s);
+    var ty = Math.max(0, y - 22);
+    bx.fillStyle = '#ffb000'; bx.fillRect(x - 1.5, ty, bx.measureText(text).width + 14, 22);
+    bx.fillStyle = '#000'; bx.fillText(text, x + 5.5, ty + 11);
+  });
+}
+$('bObjects').addEventListener('click', function () {
+  var btn = this;
+  objectsOn = !objectsOn;
+  btn.classList.toggle('on', objectsOn);
+  btn.setAttribute('aria-pressed', String(objectsOn));
+  if (!objectsOn) { found = []; tracks = []; bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, boxes.width, boxes.height); btn.lastElementChild.textContent = 'Objects'; return; }
+  btn.lastElementChild.textContent = worker ? 'Objects' : 'Loading\u2026';
+  loadDetector().then(function () {
+    if (!objectsOn) return;
+    btn.lastElementChild.textContent = 'Objects'; detect(); drawBoxes();
+  }, function () {
+    objectsOn = false; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
+    btn.lastElementChild.textContent = 'Retry';
+  });
+});
+
 // Read-only debug hook (for testing): read back any intermediate buffer as RGBA8.
-window.__fog = { state:state, get A() { return airA; }, get size() { return [W, H]; },
+window.__fog = { get objects() { return found.map(function (d) { return [d.categories[0].categoryName, Math.round(d.categories[0].score*100)]; }); }, state:state, get A() { return airA; }, get size() { return [W, H]; },
   get frames() { return frameNo; },
   buffers: function () { return B ? BUFS.slice() : []; },
   // Test harnesses only: feed any <canvas>/<img>/<video> through the pipeline.
